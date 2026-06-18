@@ -1,0 +1,2608 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocab Exam — Week 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d1117;--panel:#161b22;--card:#1c2333;--border:rgba(255,255,255,0.08);--gold:#e3a83a;--gold2:#f5c842;--green:#3fb950;--red:#f85149;--blue:#58a6ff;--purple:#bc8cff;--text:#e6edf3;--muted:#7d8590;--radius:14px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Space Grotesk',sans-serif;background:var(--ink);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 50% -10%,rgba(227,168,58,.12),transparent);pointer-events:none;z-index:0;}
+.wrap{max-width:800px;margin:0 auto;padding:24px 16px 60px;position:relative;z-index:1;}
+header{text-align:center;padding:36px 0 28px;}
+.logo{font-size:.7rem;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:12px;}
+header h1{font-size:clamp(1.6rem,5vw,2.4rem);font-weight:700;}
+header h1 span{color:var(--gold);}
+header p{color:var(--muted);font-size:.9rem;margin-top:6px;font-family:'Tajawal',sans-serif;}
+.modes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:28px;}
+.mode-btn{padding:9px 16px;border-radius:50px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-family:'Space Grotesk',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.mode-btn.active,.mode-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(227,168,58,.1);}
+.mode-btn .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.score-strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+.chip{flex:1;min-width:80px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;text-align:center;}
+.chip .num{font-size:1.5rem;font-weight:700;line-height:1;display:block;}
+.chip .lbl{font-size:.7rem;color:var(--muted);margin-top:4px;display:block;font-family:'Tajawal',sans-serif;}
+.chip.green .num{color:var(--green);}.chip.red .num{color:var(--red);}.chip.blue .num{color:var(--blue);}
+.prog-wrap{margin-bottom:24px;}
+.prog-label{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:6px;}
+.prog-bar{background:rgba(255,255,255,.07);border-radius:50px;height:5px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .4s ease;}
+
+/* LISTEN */
+#mode-listen{display:none;}
+.listen-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:28px 22px;margin-bottom:18px;position:relative;overflow:hidden;}
+.listen-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(227,168,58,.06),transparent 60%);}
+.listen-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.listen-num{font-size:.75rem;color:var(--muted);letter-spacing:.1em;}
+.listen-cat{font-size:.7rem;color:var(--purple);letter-spacing:.1em;text-transform:uppercase;background:rgba(188,140,255,.1);padding:4px 10px;border-radius:20px;}
+.word-block{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.word-box{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center;}
+.word-box .label{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px;}
+.word-box .val-en{font-size:clamp(1.3rem,4vw,1.9rem);font-weight:700;color:var(--gold);}
+.word-box .val-ar{font-size:clamp(1.2rem,4vw,1.7rem);font-weight:700;color:var(--text);font-family:'Tajawal',sans-serif;}
+.speak-word-btn{width:100%;padding:12px;border-radius:12px;background:var(--gold);color:var(--ink);border:none;font-family:'Space Grotesk',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;}
+.speak-word-btn:hover{filter:brightness(1.1);}
+.speak-word-btn.speaking{background:var(--blue);}
+.sound-wave{display:inline-flex;align-items:center;gap:3px;height:16px;}
+.bar{width:3px;border-radius:2px;background:currentColor;animation:wave .8s ease-in-out infinite;}
+.bar:nth-child(1){height:6px;animation-delay:0s}.bar:nth-child(2){height:13px;animation-delay:.1s}.bar:nth-child(3){height:9px;animation-delay:.2s}.bar:nth-child(4){height:15px;animation-delay:.15s}.bar:nth-child(5){height:7px;animation-delay:.05s}
+@keyframes wave{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.4)}}
+.sentence-block{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;}
+.sentence-block .s-label{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;}
+.sentence-en{font-size:.9rem;color:var(--text);font-style:italic;margin-bottom:8px;line-height:1.5;direction:ltr;text-align:left;}
+.sentence-ar{font-size:.9rem;color:#f0d080;font-family:'Tajawal',sans-serif;line-height:1.5;direction:rtl;text-align:right;}
+.speak-sentence-btn{margin-top:10px;padding:8px 16px;border-radius:50px;background:transparent;border:1px solid rgba(88,166,255,.4);color:var(--blue);font-family:'Space Grotesk',sans-serif;font-size:.78rem;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px;}
+.speak-sentence-btn:hover{background:rgba(88,166,255,.1);}
+.listen-nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.nav-btn{padding:10px 20px;border-radius:50px;font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;border:1px solid var(--border);}
+.nav-btn.prev{background:transparent;color:var(--muted);}.nav-btn.prev:hover{border-color:var(--muted);color:var(--text);}
+.nav-btn.shuffle{background:transparent;color:var(--blue);border-color:rgba(88,166,255,.3);}
+.nav-btn.next{background:var(--gold);color:var(--ink);border:none;}.nav-btn.next:hover{filter:brightness(1.1);}
+
+/* MULTI */
+#mode-multi{display:none;}
+.q-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:28px 22px;margin-bottom:16px;text-align:center;}
+.q-badge{font-size:.7rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;}
+.q-word{font-size:clamp(1.8rem,6vw,2.8rem);font-weight:700;color:var(--gold);margin-bottom:4px;}
+.q-hint{font-size:.78rem;color:var(--muted);font-style:italic;}
+.q-speak{margin-top:10px;background:transparent;border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:50px;font-family:'Space Grotesk',sans-serif;font-size:.78rem;cursor:pointer;transition:all .2s;}
+.q-speak:hover{border-color:var(--gold);color:var(--gold);}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.opt{padding:15px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);font-family:'Tajawal',sans-serif;font-size:1rem;font-weight:700;color:var(--text);cursor:pointer;transition:all .2s;text-align:center;}
+.opt:hover:not(.done){border-color:var(--gold);background:rgba(227,168,58,.08);color:var(--gold);}
+.opt.correct{background:rgba(63,185,80,.15);border-color:var(--green);color:var(--green);}
+.opt.wrong{background:rgba(248,81,73,.1);border-color:var(--red);color:var(--red);}
+.opt.done{cursor:default;}
+.next-q{display:none;width:100%;padding:13px;border-radius:50px;background:var(--gold);color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:.92rem;font-weight:700;border:none;cursor:pointer;}
+
+/* TRANSLATE (Duolingo style) */
+#mode-translate{display:none;}
+.t-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:28px 22px;margin-bottom:16px;}
+.t-badge{font-size:.7rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;text-align:center;}
+.t-instruction{font-size:.8rem;color:var(--muted);font-family:'Tajawal',sans-serif;text-align:center;margin-bottom:14px;}
+.t-sentence{font-size:1.05rem;color:var(--text);font-style:italic;line-height:1.6;text-align:center;margin-bottom:18px;padding:14px;background:rgba(255,255,255,.04);border-radius:12px;border:1px solid var(--border);}
+.t-sentence .highlight{color:var(--gold);font-weight:700;font-style:normal;}
+.t-speak{display:block;margin:0 auto 18px;padding:8px 18px;border-radius:50px;background:transparent;border:1px solid rgba(88,166,255,.4);color:var(--blue);font-family:'Space Grotesk',sans-serif;font-size:.8rem;cursor:pointer;transition:all .2s;}
+.t-speak:hover{background:rgba(88,166,255,.1);}
+.word-tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px;min-height:52px;}
+.answer-area{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:52px;padding:12px;border-radius:12px;border:2px dashed rgba(255,255,255,.12);margin-bottom:16px;background:rgba(255,255,255,.02);}
+.answer-area.has-answer{border-color:rgba(227,168,58,.3);}
+.tile{padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:'Tajawal',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;user-select:none;}
+.tile:hover{border-color:var(--gold);color:var(--gold);}
+.tile.used{opacity:0;pointer-events:none;}
+.tile.in-answer{background:rgba(227,168,58,.12);border-color:var(--gold);color:var(--gold);}
+.tile.correct-tile{background:rgba(63,185,80,.15);border-color:var(--green);color:var(--green);}
+.tile.wrong-tile{background:rgba(248,81,73,.1);border-color:var(--red);color:var(--red);}
+.t-feedback{text-align:center;font-size:.9rem;min-height:22px;margin-bottom:10px;font-family:'Tajawal',sans-serif;font-weight:700;}
+.t-feedback.ok{color:var(--green);}.t-feedback.err{color:var(--red);}
+.t-correct-ans{text-align:center;font-size:.8rem;color:var(--muted);margin-bottom:10px;}
+.t-btns{display:flex;gap:10px;justify-content:center;}
+.t-check{padding:11px 28px;border-radius:50px;background:var(--gold);color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:700;border:none;cursor:pointer;}
+.t-next{display:none;padding:11px 28px;border-radius:50px;background:var(--green);color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:700;border:none;cursor:pointer;}
+.t-skip{padding:11px 18px;border-radius:50px;background:transparent;color:var(--muted);border:1px solid var(--border);font-family:'Space Grotesk',sans-serif;font-size:.88rem;cursor:pointer;}
+
+/* WRITE */
+#mode-write{display:none;}
+.write-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:28px 22px;margin-bottom:16px;text-align:center;}
+.write-prompt{font-size:.8rem;color:var(--muted);margin-bottom:8px;font-family:'Tajawal',sans-serif;}
+.write-word{font-size:clamp(1.5rem,5vw,2.2rem);font-weight:700;color:var(--text);margin-bottom:18px;font-family:'Tajawal',sans-serif;}
+.write-input{width:100%;max-width:340px;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:600;outline:none;text-align:center;transition:border-color .2s;direction:ltr;}
+.write-input:focus{border-color:var(--gold);}
+.write-input.correct{border-color:var(--green);background:rgba(63,185,80,.08);color:var(--green);}
+.write-input.wrong{border-color:var(--red);background:rgba(248,81,73,.06);color:var(--red);}
+.write-btns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap;}
+.check-btn{padding:11px 26px;border-radius:50px;background:var(--gold);color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:700;border:none;cursor:pointer;}
+.skip-btn{padding:11px 18px;border-radius:50px;background:transparent;color:var(--muted);border:1px solid var(--border);font-family:'Space Grotesk',sans-serif;font-size:.88rem;cursor:pointer;}
+.write-feedback{margin-top:12px;font-size:.9rem;min-height:20px;font-family:'Tajawal',sans-serif;}
+.write-feedback.ok{color:var(--green);font-weight:700;}.write-feedback.err{color:var(--red);font-weight:700;}
+.write-correct-ans{color:var(--muted);font-size:.8rem;margin-top:4px;}
+
+/* RESULTS */
+#mode-results{display:none;text-align:center;}
+.result-circle{width:130px;height:130px;border-radius:50%;border:3px solid var(--gold);margin:0 auto 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(227,168,58,.05);}
+.result-circle .big{font-size:2.2rem;font-weight:700;color:var(--gold);line-height:1;}
+.result-circle .sm{font-size:.75rem;color:var(--muted);margin-top:4px;}
+.result-msg{font-size:1.1rem;font-weight:600;margin-bottom:6px;}
+.result-sub{color:var(--muted);font-size:.85rem;margin-bottom:28px;font-family:'Tajawal',sans-serif;}
+.restart-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 32px;border-radius:50px;background:var(--gold);color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:.9rem;font-weight:700;border:none;cursor:pointer;}
+.wrong-list{margin-top:28px;text-align:right;}
+.wrong-list h3{font-size:.8rem;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;}
+.wrong-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--border);margin-bottom:8px;}
+.wrong-item .en{font-weight:700;color:var(--text);flex:1;}
+.wrong-item .ar{font-family:'Tajawal',sans-serif;color:var(--gold);}
+.wrong-item .hear{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:4px;}
+.wrong-item .hear:hover{color:var(--gold);}
+@media(max-width:520px){.options{grid-template-columns:1fr;}.word-block{grid-template-columns:1fr;}.word-tiles,.answer-area{gap:6px;}.tile{padding:8px 12px;font-size:.88rem;}}
+
+/* WEEKLY PLAN */
+#mode-plan{display:none;}
+.plan-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:24px 20px;margin-bottom:18px;}
+.plan-title{font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:6px;text-align:center;}
+.plan-sub{font-size:.8rem;color:var(--muted);text-align:center;margin-bottom:20px;font-family:'Tajawal',sans-serif;}
+.day-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:8px;}
+.day-row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;transition:all .2s;}
+.day-row:hover{border-color:var(--gold);background:rgba(227,168,58,.06);}
+.day-row.selected{border-color:var(--gold);background:rgba(227,168,58,.1);box-shadow:0 0 0 1px var(--gold) inset;}
+.day-row.done{border-color:rgba(63,185,80,.4);}
+.day-num{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem;color:var(--text);flex-shrink:0;}
+.day-row.selected .day-num{background:var(--gold);color:var(--ink);}
+.day-row.done .day-num{background:var(--green);color:var(--ink);}
+.day-info{flex:1;}
+.day-name{font-size:.92rem;font-weight:700;color:var(--text);font-family:'Tajawal',sans-serif;}
+.day-range{font-size:.75rem;color:var(--muted);margin-top:2px;}
+.day-check{font-size:1.1rem;color:var(--green);opacity:0;transition:opacity .2s;}
+.day-row.done .day-check{opacity:1;}
+.day-row.locked{opacity:.45;cursor:not-allowed;}
+.day-row.locked:hover{border-color:var(--border);background:rgba(255,255,255,.03);}
+.day-row.locked .day-num{background:rgba(255,255,255,.05);}
+.day-progress-mini{font-size:.7rem;color:var(--gold);margin-top:3px;}
+.plan-actions{display:flex;gap:10px;margin-top:18px;}
+.plan-start-btn{flex:1;padding:14px;border-radius:50px;background:var(--gold);color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:.92rem;font-weight:700;border:none;cursor:pointer;transition:all .2s;}
+.plan-start-btn:hover{filter:brightness(1.1);}
+.plan-start-btn:disabled{opacity:.4;cursor:not-allowed;}
+.plan-all-btn{padding:14px 20px;border-radius:50px;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'Space Grotesk',sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;}
+.plan-all-btn:hover{border-color:var(--text);color:var(--text);}
+.scope-banner{display:flex;align-items:center;justify-content:space-between;background:rgba(227,168,58,.08);border:1px solid rgba(227,168,58,.3);border-radius:12px;padding:10px 16px;margin-bottom:18px;font-size:.82rem;}
+.scope-banner .scope-label{color:var(--gold);font-weight:700;font-family:'Tajawal',sans-serif;}
+.scope-banner .scope-clear{color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:50px;padding:4px 12px;cursor:pointer;font-size:.75rem;font-family:'Space Grotesk',sans-serif;}
+.scope-banner .scope-clear:hover{color:var(--text);border-color:var(--text);}
+
+/* WORD TABLE (shown when a day is selected) */
+.word-table-wrap{margin-top:18px;}
+.word-table-title{font-size:.85rem;color:var(--gold);font-weight:700;margin-bottom:12px;text-align:center;font-family:'Tajawal',sans-serif;}
+.word-table{width:100%;border-collapse:separate;border-spacing:0;}
+.word-table thead th{background:#1c2e4a;color:#fff;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;padding:10px 8px;text-align:center;font-family:'Space Grotesk',sans-serif;}
+.word-table thead th:first-child{border-radius:10px 0 0 0;}
+.word-table thead th:last-child{border-radius:0 10px 0 0;}
+.word-table tbody tr{background:rgba(255,255,255,.03);transition:background .15s;}
+.word-table tbody tr:nth-child(even){background:rgba(255,255,255,.015);}
+.word-table tbody tr:hover{background:rgba(227,168,58,.06);}
+.word-table td{padding:10px 8px;font-size:.85rem;border-bottom:1px solid var(--border);vertical-align:middle;}
+.word-table td.t-idx{color:var(--muted);text-align:center;width:30px;font-size:.75rem;}
+.word-table td.t-en{color:var(--gold);font-weight:700;text-align:left;direction:ltr;}
+.word-table td.t-ar{color:var(--text);font-family:'Tajawal',sans-serif;text-align:right;direction:rtl;font-weight:700;}
+.word-table td.t-ex{color:var(--muted);font-size:.78rem;font-style:italic;text-align:left;direction:ltr;}
+.word-table td.t-speak{text-align:center;width:36px;}
+.t-speak-mini{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:2px;transition:color .2s;}
+.t-speak-mini:hover{color:var(--gold);}
+.word-table-scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--border);}
+@media(max-width:600px){
+  .word-table td.t-ex{display:none;}
+  .word-table thead th.th-ex{display:none;}
+}
+
+/* FILL IN THE BLANK */
+#mode-blank{display:none;}
+.blank-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:28px 22px;margin-bottom:16px;text-align:center;}
+.blank-badge{font-size:.7rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px;}
+.blank-sentence{font-size:clamp(1.05rem,3.6vw,1.35rem);color:var(--text);line-height:1.7;margin-bottom:8px;direction:ltr;text-align:center;}
+.blank-gap{display:inline-block;min-width:90px;border-bottom:2px solid var(--gold);color:var(--gold);font-weight:700;padding:0 6px;}
+.blank-ar{font-size:.85rem;color:var(--muted);font-family:'Tajawal',sans-serif;margin-bottom:16px;}
+.blank-speak{margin-bottom:18px;background:transparent;border:1px solid var(--border);color:var(--muted);padding:7px 18px;border-radius:50px;font-family:'Space Grotesk',sans-serif;font-size:.8rem;cursor:pointer;transition:all .2s;}
+.blank-speak:hover{border-color:var(--gold);color:var(--gold);}
+.blank-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.blank-opt{padding:15px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:var(--text);cursor:pointer;transition:all .2s;text-align:center;direction:ltr;}
+.blank-opt:hover:not(.done){border-color:var(--gold);background:rgba(227,168,58,.08);color:var(--gold);}
+.blank-opt.correct{background:rgba(63,185,80,.15);border-color:var(--green);color:var(--green);}
+.blank-opt.wrong{background:rgba(248,81,73,.1);border-color:var(--red);color:var(--red);}
+.blank-opt.done{cursor:default;}
+.blank-next{display:none;width:100%;padding:13px;border-radius:50px;background:var(--gold);color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:.92rem;font-weight:700;border:none;cursor:pointer;}
+@media(max-width:520px){.blank-options{grid-template-columns:1fr;}}
+
+/* COMBINED WEEKLY EXAM */
+#mode-exam{display:none;}
+.exam-type-badge{display:inline-block;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:14px;font-weight:700;}
+.exam-type-badge.tp-multi{background:rgba(88,166,255,.15);color:var(--blue);}
+.exam-type-badge.tp-blank{background:rgba(227,168,58,.15);color:var(--gold);}
+.exam-type-badge.tp-translate{background:rgba(188,140,255,.15);color:var(--purple);}
+.exam-type-badge.tp-write{background:rgba(63,185,80,.15);color:var(--green);}
+
+/* WRITTEN EXAM (Ministry-style) */
+#mode-paperexam{display:none;}
+.pe-header{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:18px;text-align:center;}
+.pe-header h2{font-size:1.05rem;color:var(--gold);margin-bottom:6px;font-family:'Tajawal',sans-serif;}
+.pe-header p{font-size:.78rem;color:var(--muted);font-family:'Tajawal',sans-serif;}
+.pe-section{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;}
+.pe-section-title{font-size:.85rem;font-weight:700;color:var(--gold2);background:rgba(227,168,58,.08);border-radius:10px;padding:10px 14px;margin-bottom:18px;font-family:'Tajawal',sans-serif;}
+.pe-q{margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--border);}
+.pe-q:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.pe-q-text{font-size:.98rem;color:var(--text);margin-bottom:12px;direction:ltr;text-align:left;line-height:1.6;}
+.pe-q-text.rtl{direction:rtl;text-align:right;font-family:'Tajawal',sans-serif;font-weight:700;}
+.pe-q-num{color:var(--gold);font-weight:700;margin-right:6px;}
+.pe-mc-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.pe-mc-opt{padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:'Tajawal',sans-serif;font-size:.92rem;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;}
+.pe-mc-opt:hover{border-color:var(--gold);}
+.pe-mc-opt.picked{border-color:var(--gold);background:rgba(227,168,58,.15);color:var(--gold);}
+.pe-mc-opt.graded-correct{border-color:var(--green);background:rgba(63,185,80,.15);color:var(--green);}
+.pe-mc-opt.graded-wrong{border-color:var(--red);background:rgba(248,81,73,.1);color:var(--red);}
+.pe-text-input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:'Tajawal',sans-serif;font-size:.95rem;outline:none;transition:border-color .2s;}
+.pe-text-input:focus{border-color:var(--gold);}
+.pe-text-input.graded-correct{border-color:var(--green);background:rgba(63,185,80,.08);}
+.pe-text-input.graded-wrong{border-color:var(--red);background:rgba(248,81,73,.06);}
+.pe-text-input[dir="ltr"]{text-align:left;}
+.pe-correct-answer{margin-top:8px;font-size:.82rem;color:var(--green);font-family:'Tajawal',sans-serif;display:none;}
+.pe-correct-answer.show{display:block;}
+.pe-submit-bar{position:sticky;bottom:12px;margin-top:20px;}
+.pe-submit-btn{width:100%;padding:16px;border-radius:50px;background:var(--gold);color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;border:none;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:all .2s;}
+.pe-submit-btn:hover{filter:brightness(1.1);}
+.pe-result-banner{background:linear-gradient(135deg,rgba(227,168,58,.15),rgba(245,200,66,.05));border:1px solid var(--gold);border-radius:16px;padding:24px;text-align:center;margin-bottom:18px;}
+.pe-result-banner .score-big{font-size:2.4rem;font-weight:700;color:var(--gold);}
+.pe-result-banner .score-label{font-size:.85rem;color:var(--muted);margin-top:4px;font-family:'Tajawal',sans-serif;}
+.pe-section-score{font-size:.75rem;color:var(--muted);text-align:center;margin-top:-10px;margin-bottom:16px;font-family:'Tajawal',sans-serif;}
+@media(max-width:520px){.pe-mc-options{grid-template-columns:1fr;}}
+
+/* GRAMMAR */
+#mode-grammar{display:none;}
+#mode-grammarquiz{display:none;}
+.gr-topic-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:8px;}
+.gr-topic-row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;transition:all .2s;}
+.gr-topic-row:hover{border-color:var(--purple);background:rgba(188,140,255,.06);}
+.gr-topic-icon{width:44px;height:44px;border-radius:12px;background:rgba(188,140,255,.12);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+.gr-topic-info{flex:1;}
+.gr-topic-name{font-size:.92rem;font-weight:700;color:var(--text);font-family:'Tajawal',sans-serif;}
+.gr-topic-sub{font-size:.75rem;color:var(--muted);margin-top:2px;font-family:'Tajawal',sans-serif;}
+.gr-topic-arrow{color:var(--muted);font-size:1.1rem;}
+
+.gr-lesson-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:24px 20px;margin-bottom:16px;}
+.gr-lesson-title{font-size:1.05rem;font-weight:700;color:var(--purple);margin-bottom:14px;font-family:'Tajawal',sans-serif;text-align:center;}
+.gr-rule-box{background:rgba(188,140,255,.07);border:1px solid rgba(188,140,255,.25);border-radius:14px;padding:16px;margin-bottom:14px;}
+.gr-rule-box .gr-rule-title{font-size:.8rem;color:var(--purple);font-weight:700;margin-bottom:10px;font-family:'Tajawal',sans-serif;}
+.gr-rule-box p{font-size:.88rem;color:var(--text);line-height:1.7;font-family:'Tajawal',sans-serif;margin-bottom:8px;}
+.gr-formula{display:inline-block;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-family:'Space Grotesk',sans-serif;font-size:.92rem;color:var(--gold);font-weight:700;margin:4px 0;direction:ltr;}
+.gr-examples{margin-top:10px;}
+.gr-example-item{background:rgba(255,255,255,.03);border-right:3px solid var(--purple);border-radius:8px;padding:10px 14px;margin-bottom:8px;}
+.gr-example-en{font-size:.92rem;color:var(--text);direction:ltr;text-align:left;margin-bottom:4px;}
+.gr-example-ar{font-size:.8rem;color:var(--muted);font-family:'Tajawal',sans-serif;direction:rtl;text-align:right;}
+.gr-table{width:100%;border-collapse:collapse;margin:10px 0;}
+.gr-table th{background:rgba(188,140,255,.15);color:var(--purple);font-size:.78rem;padding:8px;text-align:center;font-family:'Tajawal',sans-serif;}
+.gr-table td{padding:8px;text-align:center;font-size:.85rem;border-bottom:1px solid var(--border);}
+.gr-table td.en{direction:ltr;color:var(--text);}
+.gr-table td.ar{font-family:'Tajawal',sans-serif;color:var(--muted);}
+.gr-note{background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.25);border-radius:10px;padding:10px 14px;font-size:.82rem;color:var(--gold2);font-family:'Tajawal',sans-serif;line-height:1.6;margin-top:10px;}
+.gr-back-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 18px;border-radius:50px;font-family:'Space Grotesk',sans-serif;font-size:.82rem;cursor:pointer;margin-bottom:14px;}
+.gr-back-btn:hover{color:var(--text);border-color:var(--text);}
+.gr-quiz-btn{width:100%;padding:14px;border-radius:50px;background:linear-gradient(90deg,var(--purple),#a374e8);color:#fff;font-family:'Space Grotesk',sans-serif;font-size:.92rem;font-weight:700;border:none;cursor:pointer;margin-top:8px;}
+.gr-quiz-btn:hover{filter:brightness(1.1);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">● English Vocab</div>
+    <h1>Exam & <span>Listening</span></h1>
+    <p>٨٠ كلمة — وحدتين تأسيسيتين + Unit 1 + Unit 2 — اختيار متعدد + فراغ + ترجمة + إملاء</p>
+  </header>
+  <div class="modes">
+    <button class="mode-btn active" onclick="setMode('plan')" id="btn-plan"><span class="dot"></span>📅 الخطة</button>
+    <button class="mode-btn" onclick="setMode('grammar')" id="btn-grammar"><span class="dot"></span>📘 الجرامر</button>
+    <button class="mode-btn" onclick="setMode('paperexam')" id="btn-paperexam"><span class="dot"></span>📋 الامتحان</button>
+    <button class="mode-btn" onclick="setMode('paperexam2')" id="btn-paperexam2"><span class="dot"></span>📑 امتحان الأسبوع 1+2</button>
+    <button class="mode-btn" onclick="setMode('multi')" id="btn-multi"><span class="dot"></span>🎯 اختيار</button>
+    <button class="mode-btn" onclick="setMode('blank')" id="btn-blank"><span class="dot"></span>📝 الفراغ</button>
+    <button class="mode-btn" onclick="setMode('translate')" id="btn-translate"><span class="dot"></span>🔤 ترجمة</button>
+    <button class="mode-btn" onclick="setMode('write')" id="btn-write"><span class="dot"></span>✏️ إملاء</button>
+  </div>
+
+  <div class="scope-banner" id="scopeBanner" style="display:none;">
+    <span class="scope-label" id="scopeLabel"></span>
+    <button class="scope-clear" onclick="clearScope()">عرض الكل (100) ✕</button>
+  </div>
+  <div class="score-strip">
+    <div class="chip blue"><span class="num" id="sTotal">0</span><span class="lbl">سؤال</span></div>
+    <div class="chip green"><span class="num" id="sCorrect">0</span><span class="lbl">صح</span></div>
+    <div class="chip red"><span class="num" id="sWrong">0</span><span class="lbl">غلط</span></div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-label"><span id="progText">0 / 100</span><span id="progPct">0%</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- GRAMMAR: topic list -->
+  <div id="mode-grammar">
+    <div class="plan-card">
+      <div class="plan-title">📘 شرح الجرامر</div>
+      <div class="plan-sub">دروس مبسطة بالعربي والإنجليزي — كل درس له اختبار خاص بيه</div>
+      <div class="gr-topic-grid" id="grammarTopicGrid"></div>
+    </div>
+  </div>
+
+  <!-- GRAMMAR: lesson detail (content injected by JS) -->
+  <div id="mode-grammarlesson">
+    <button class="gr-back-btn" onclick="setMode('grammar')">← رجوع للدروس</button>
+    <div id="grammarLessonBody"></div>
+  </div>
+
+  <!-- GRAMMAR: quiz -->
+  <div id="mode-grammarquiz">
+    <button class="gr-back-btn" onclick="setMode('grammar')">← رجوع للدروس</button>
+    <div class="score-strip">
+      <div class="chip blue"><span class="num" id="gqTotal">0</span><span class="lbl">سؤال</span></div>
+      <div class="chip green"><span class="num" id="gqCorrect">0</span><span class="lbl">صح</span></div>
+      <div class="chip red"><span class="num" id="gqWrong">0</span><span class="lbl">غلط</span></div>
+    </div>
+    <div class="q-card">
+      <div class="q-badge" id="gqBadge">السؤال 1 من 10</div>
+      <div class="q-word" id="gqQuestion" style="font-size:1.2rem;direction:ltr;">—</div>
+      <div class="q-hint" id="gqHint"></div>
+    </div>
+    <div class="options" id="gqOpts"></div>
+    <button class="next-q" id="gqNext" onclick="nextGrammarQuiz()">السؤال التالي →</button>
+  </div>
+
+  <!-- WRITTEN EXAM (Ministry-style) -->
+  <div id="mode-paperexam">
+    <div id="peIntro">
+      <div class="pe-header">
+        <h2>📋 امتحان تجريبي في اللغة الإنجليزية</h2>
+        <p>على غرار امتحانات الثانوية العامة — أربعة أسئلة، الدرجة الكلية 40</p>
+      </div>
+      <div class="plan-actions">
+        <button class="plan-start-btn" onclick="startPaperExam()">بدء الامتحان (80 سؤال)</button>
+      </div>
+    </div>
+    <div id="peExamBody" style="display:none;"></div>
+  </div>
+
+  <!-- WRITTEN EXAM 2 (Ministry-style, weeks 1+2, 160-word list) -->
+  <div id="mode-paperexam2">
+    <div id="pe2Intro">
+      <div class="pe-header">
+        <h2>📑 امتحان مراجعة الأسبوع الأول والثاني</h2>
+        <p>على غرار امتحان الوزارة الرسمي لأولى ثانوي ترم أول — 30 درجة، يشمل قطعة قراءة وكتابة فقرة</p>
+      </div>
+      <div class="plan-actions">
+        <button class="plan-start-btn" onclick="startPaperExam2()">بدء الامتحان (30 درجة)</button>
+      </div>
+    </div>
+    <div id="pe2ExamBody" style="display:none;"></div>
+  </div>
+
+  <!-- PLAN -->
+  <div id="mode-plan">
+    <div class="plan-card">
+      <div class="plan-title">📚 مراجعة أولى ثانوي — ترم أول</div>
+      <div class="plan-sub">اضغط على وحدة لمراجعة كلماتها وجرامرها — الوحدات المقفولة هتفتح تدريجياً</div>
+      <div class="day-grid" id="dayGrid"></div>
+
+      <div class="word-table-wrap" id="wordTableWrap" style="display:none;">
+        <div class="word-table-title" id="wordTableTitle"></div>
+        <div class="word-table-scroll">
+          <table class="word-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>English</th>
+                <th>العربي</th>
+                <th class="th-ex">Sentence</th>
+                <th>🔊</th>
+              </tr>
+            </thead>
+            <tbody id="wordTableBody"></tbody>
+          </table>
+        </div>
+        <div class="plan-actions" style="margin-top:14px;">
+          <button class="plan-start-btn" id="dayExamBtn" onclick="startDayExam(selectedDay)" style="background:linear-gradient(90deg,var(--gold),var(--gold2));">📝 اختبار شامل لهذه الوحدة (20 كلمة)</button>
+        </div>
+      </div>
+
+      <div class="plan-actions">
+        <button class="plan-start-btn" id="planStartBtn" disabled onclick="startSelectedDay()">ابدأ مراجعة هذه الوحدة (اختيار/فراغ/ترجمة/إملاء)</button>
+      </div>
+      <div class="plan-actions" style="margin-top:10px;">
+        <button class="plan-start-btn" id="weekExamBtn" onclick="startWeekExam()" style="background:linear-gradient(90deg,var(--gold),var(--gold2));">📝 اختبار شامل على كل الوحدات المفتوحة (80 كلمة)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MULTI -->
+  <div id="mode-multi">
+    <div class="q-card">
+      <div class="q-badge" id="qBadge">السؤال 1 من 40</div>
+      <div class="q-word" id="qWord">—</div>
+      <div class="q-hint" id="qHint"></div>
+      <button class="q-speak" onclick="speakText(currentQ.en)">🔊 استمع</button>
+    </div>
+    <div class="options" id="opts"></div>
+    <button class="next-q" id="nextQ" onclick="nextMulti()">السؤال التالي →</button>
+  </div>
+
+  <!-- COMBINED WEEKLY EXAM -->
+  <div id="mode-exam">
+    <div class="q-card" id="examCard">
+      <div class="exam-type-badge" id="examTypeBadge">—</div>
+      <div class="q-badge" id="examBadge">السؤال 1 من 40</div>
+      <div id="examBody"></div>
+    </div>
+    <button class="next-q" id="examNext" onclick="nextExam()" style="display:none;">السؤال التالي →</button>
+  </div>
+
+  <!-- FILL IN THE BLANK -->
+  <div id="mode-blank">
+    <div class="blank-card">
+      <div class="blank-badge" id="bBadge">السؤال 1 من 40</div>
+      <div class="blank-sentence" id="bSentence">—</div>
+      <div class="blank-ar" id="bSentenceAr" style="display:none;">—</div>
+      <button class="blank-speak" onclick="speakText(currentB.ex_en,0.8)">🔊 استمع للجملة كاملة</button>
+      <div class="blank-options" id="bOpts"></div>
+      <button class="blank-next" id="bNext" onclick="nextBlank()">السؤال التالي →</button>
+    </div>
+  </div>
+
+  <!-- TRANSLATE -->
+  <div id="mode-translate">
+    <div class="t-card">
+      <div class="t-badge" id="tBadge">السؤال 1 من 40</div>
+      <div class="t-instruction">ترتيب الكلمات عشان تترجم الجملة الإنجليزية</div>
+      <div class="t-sentence" id="tSentence">—</div>
+      <button class="t-speak" onclick="speakText(document.getElementById('tSentence').textContent,0.78)">🔊 استمع للجملة</button>
+      <div class="answer-area" id="answerArea" onclick="handleAnswerClick(event)"></div>
+      <div class="word-tiles" id="wordTiles"></div>
+      <div class="t-feedback" id="tFeedback"></div>
+      <div class="t-correct-ans" id="tCorrectAns"></div>
+      <div class="t-btns">
+        <button class="t-check" onclick="checkTranslate()">تحقق ✓</button>
+        <button class="t-next" id="tNext" onclick="nextTranslate()">التالي →</button>
+        <button class="t-skip" onclick="skipTranslate()">تخطي ⏭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WRITE -->
+  <div id="mode-write">
+    <div class="write-card">
+      <div class="write-prompt">اكتب الكلمة الإنجليزية لـ</div>
+      <div class="write-word" id="wWord">—</div>
+      <input class="write-input" type="text" id="wInput" placeholder="Type the English word..."
+        onkeydown="if(event.key==='Enter') checkWrite()" autocomplete="off" autocorrect="off" spellcheck="false">
+      <div class="write-feedback" id="wFeedback"></div>
+      <div class="write-correct-ans" id="wCorrectAns"></div>
+      <div class="write-btns">
+        <button class="check-btn" onclick="checkWrite()">تحقق ✓</button>
+        <button class="skip-btn" onclick="skipWrite()">تخطي ⏭</button>
+        <button class="skip-btn" onclick="speakText(currentW.en)">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="mode-results">
+    <div class="result-circle">
+      <div class="big" id="rScore">—</div>
+      <div class="sm">من النتيجة</div>
+    </div>
+    <div class="result-msg" id="rMsg"></div>
+    <div class="result-sub" id="rSub"></div>
+    <button class="restart-btn" onclick="restart()">🔄 ابدأ من جديد</button>
+    <div class="wrong-list" id="wrongList"></div>
+  </div>
+</div>
+
+<script>
+const WORDS = [
+  ["usually","عادة","unit0","I usually wake up at seven o\'clock.","أستيقظ عادة في الساعة السابعة."],
+  ["always","دائماً","unit0","She always helps her mother at home.","تساعد دائماً والدتها في المنزل."],
+  ["never","أبداً","unit0","He never arrives late to school.","لا يتأخر أبداً عن المدرسة."],
+  ["sometimes","أحياناً","unit0","We sometimes visit our grandparents on Friday.","نزور أحياناً جدّينا يوم الجمعة."],
+  ["yesterday","بالأمس","unit0","I watched a good movie yesterday.","شاهدت فيلماً جيداً بالأمس."],
+  ["tomorrow","غداً","unit0","We will go to the club tomorrow.","سنذهب إلى النادي غداً."],
+  ["last","الماضي / الأخير","unit0","I visited my uncle last week.","زرت عمي الأسبوع الماضي."],
+  ["ago","منذ","unit0","She finished her homework two hours ago.","أنهت واجبها منذ ساعتين."],
+  ["before","قبل","unit0","Wash your hands before eating.","اغسل يديك قبل تناول الطعام."],
+  ["after","بعد","unit0","We played football after school.","لعبنا كرة القدم بعد المدرسة."],
+  ["during","خلال","unit0","It rained heavily during the trip.","أمطرت بشدة خلال الرحلة."],
+  ["while","بينما","unit0","She was cooking while I was cleaning.","كانت تطبخ بينما كنت أنظف."],
+  ["under","تحت","unit0","The cat is sleeping under the table.","القطة نائمة تحت الطاولة."],
+  ["over","فوق / أعلى من","unit0","A bird flew over the house.","حلّق طائر فوق المنزل."],
+  ["between","بين","unit0","The shop is between the bank and the school.","المحل يقع بين البنك والمدرسة."],
+  ["among","وسط / بين عدة أشياء","unit0","He felt happy among his friends.","شعر بالسعادة وسط أصدقائه."],
+  ["through","خلال / عبر","unit0","Sunlight came through the window.","دخل ضوء الشمس عبر النافذة."],
+  ["towards","نحو / تجاه","unit0","The boat was sailing towards the island.","كان القارب يتجه نحو الجزيرة."],
+  ["beside","بجانب","unit0","She sat beside her best friend.","جلست بجانب صديقتها المفضلة."],
+  ["opposite","مقابل / عكس","unit0","The pharmacy is opposite the mosque.","الصيدلية تقع مقابل المسجد."],
+  ["expensive","غالي الثمن","unit0","This phone is more expensive than mine.","هذا الهاتف أغلى من هاتفي."],
+  ["cheap","رخيص","unit0","Vegetables are cheaper in summer.","الخضروات أرخص في الصيف."],
+  ["difficult","صعب","unit0","Maths is more difficult than English for me.","الرياضيات أصعب من الإنجليزية بالنسبة لي."],
+  ["easy","سهل","unit0","This exercise is easier than the last one.","هذا التمرين أسهل من السابق."],
+  ["important","مهم","unit0","Health is more important than money.","الصحة أهم من المال."],
+  ["dangerous","خطير","unit0","Driving fast is more dangerous than walking.","القيادة بسرعة أخطر من المشي."],
+  ["strong","قوي","unit0","He is stronger than his brother.","هو أقوى من أخيه."],
+  ["weak","ضعيف","unit0","The signal here is weaker than at home.","الإشارة هنا أضعف من المنزل."],
+  ["crowded","مزدحم","unit0","Cairo is more crowded than Aswan.","القاهرة أكثر ازدحاماً من أسوان."],
+  ["quiet","هادئ","unit0","The village is quieter than the city.","القرية أهدأ من المدينة."],
+  ["city","مدينة","unit0","Cairo is the capital city of Egypt.","القاهرة هي عاصمة مصر."],
+  ["country","دولة / بلد","unit0","Egypt is a country in North Africa.","مصر دولة في شمال أفريقيا."],
+  ["child","طفل","unit0","Every child deserves a good education.","كل طفل يستحق تعليماً جيداً."],
+  ["man","رجل","unit0","The old man was sitting in the park.","كان الرجل العجوز جالساً في الحديقة."],
+  ["woman","امرأة","unit0","The woman helped the lost tourist.","ساعدت المرأة السائح الضائع."],
+  ["foot","قدم","unit0","I hurt my foot while playing football.","جرحت قدمي بينما كنت ألعب كرة القدم."],
+  ["mouse","فأر","unit0","The cat chased the mouse around the house.","طاردت القطة الفأر حول المنزل."],
+  ["leaf","ورقة شجر","unit0","A yellow leaf fell from the tree.","سقطت ورقة شجر صفراء من الشجرة."],
+  ["knife","سكين","unit0","Be careful with that sharp knife.","كن حذراً مع هذا السكين الحاد."],
+  ["box","صندوق","unit0","She put her old toys in a box.","وضعت لعبها القديمة في صندوق."],
+  ["civilization","حضارة","unit1","Egypt is one of the oldest civilizations in the world.","مصر واحدة من أقدم الحضارات في العالم."],
+  ["heritage","تراث","unit1","We must protect our cultural heritage.","يجب أن نحافظ على تراثنا الثقافي."],
+  ["monument","نصب تذكاري","unit1","The pyramids are ancient monuments.","الأهرامات معالم أثرية قديمة."],
+  ["inspire","يلهم","unit1","Her story continues to inspire people everywhere.","لا تزال قصتها تلهم الناس في كل مكان."],
+  ["preserve","يحافظ على","unit1","The dam helps preserve many historical sites.","يساعد السد في الحفاظ على مواقع تاريخية كثيرة."],
+  ["identity","هوية","unit1","A strong national identity unites the people.","الهوية الوطنية القوية توحّد الشعب."],
+  ["restore","يجدد","unit1","The government is restoring old Islamic buildings.","تعمل الحكومة على تجديد المباني الإسلامية القديمة."],
+  ["pride","فخر","unit1","Egyptians feel deep pride when they see ancient monuments.","يشعر المصريون بفخر عميق عند رؤية الآثار القديمة."],
+  ["ancestor","جد","unit1","Our ancestors built one of the greatest civilizations.","بنى أجدادنا واحدة من أعظم الحضارات."],
+  ["neighborhood","حي","unit1","We are building new roads and neighborhoods.","نبني طرقاً وأحياء جديدة."],
+  ["achievement","إنجاز","unit1","Their achievements became gifts to the entire world.","أصبحت إنجازاتهم هدايا للعالم بأسره."],
+  ["determination","تصميم","unit1","They worked with vision and determination.","عملوا برؤية وتصميم."],
+  ["admire","يحترم","unit1","I admire your dedication to learning.","أنا أحترم تفانيك في التعلم."],
+  ["inherit","يرث","unit1","It is not only about what we have inherited.","الأمر لا يتعلق فقط بما ورثناه."],
+  ["generation","جيل","unit1","We build our future for the next generations.","نبني مستقبلنا للأجيال القادمة."],
+  ["amaze","يدهش","unit1","The pyramids still amaze the world today.","لا تزال الأهرامات تدهش العالم حتى اليوم."],
+  ["trade","تجارة","unit1","Egypt was also a crossroads for trade.","كانت مصر أيضاً ملتقى طرق للتجارة."],
+  ["crossroads","ملتقى طرق","unit1","Our land was a crossroads where people exchanged ideas.","كانت أرضنا ملتقى طرق تبادل فيه الناس الأفكار."],
+  ["exchange","يتبادل","unit1","Merchants exchanged goods and ideas.","تبادل التجار البضائع والأفكار."],
+  ["honor","يكرّم","unit1","We continue to honor our history.","نستمر في تكريم تاريخنا."],
+  ["overwhelmed","مرهق","unit2","Sama felt overwhelmed by her schoolwork.","شعرت سما بالإرهاق من واجباتها المدرسية."],
+  ["isolated","معزول","unit2","Spending time alone made her feel isolated.","جعلها قضاء الوقت بمفردها تشعر بالعزلة."],
+  ["irresistible","لا يُقاوَم","unit2","The smell of the bread was irresistible.","كانت رائحة الخبز لا تُقاوَم."],
+  ["fade","يتلاشى","unit2","Her worries began to fade.","بدأت مخاوفها تتلاشى."],
+  ["optimism","تفاؤل","unit2","Helping her cousin filled her with optimism.","ملأها مساعدة ابنة عمها بالتفاؤل."],
+  ["light up","يتوهج","unit2","Seeing her cousin\'s face light up filled her with joy.","ملأها رؤية وجه ابنة عمها يتوهج بالفرح."],
+  ["slip","يتراجع","unit2","She wasn\'t happy to see her grades slip.","لم تكن سعيدة برؤية درجاتها تتراجع."],
+  ["community","مجتمع","unit2","People who live in the same area form a community.","يشكّل الناس الذين يعيشون في منطقة واحدة مجتمعاً."],
+  ["volunteer","متطوع","unit2","The volunteer helped clean the park without pay.","ساعد المتطوع في تنظيف الحديقة دون مقابل."],
+  ["transform","يحوّل","unit2","After the project, Ahmed felt completely transformed.","شعر أحمد بأنه تغيّر تماماً بعد المشروع."],
+  ["sapling","شجرة صغيرة","unit2","Planting more saplings will help the village.","زراعة أشجار صغيرة أكثر ستساعد القرية."],
+  ["confidence","ثقة بالنفس","unit2","My confidence has grown since I started giving speeches.","نمت ثقتي بنفسي منذ أن بدأت إلقاء الخطب."],
+  ["support","يدعم","unit2","Good friends always support each other.","الأصدقاء الحقيقيون يدعمون بعضهم بعضاً دائماً."],
+  ["rescue","ينقذ","unit2","Firefighters rescue people from accidents.","ينقذ رجال الإطفاء الناس من الحوادث."],
+  ["risky","محفوف بالمخاطر","unit2","Our work can be risky.","قد يكون عملنا محفوفاً بالمخاطر."],
+  ["obligation","واجب","unit2","We believe in obligation, the duty to help each other.","نحن نؤمن بالواجب، أي مسؤولية مساعدة بعضنا بعضاً."],
+  ["emergency","حالة طارئة","unit2","A fire in a crowded building is a serious emergency.","الحريق في مبنى مزدحم حالة طارئة خطيرة."],
+  ["trust","يثق","unit2","We trust our training in every emergency.","نثق في تدريبنا في كل حالة طارئة."],
+  ["protect","يحمي","unit2","Wearing a helmet will help protect you.","ارتداء الخوذة سيساعد على حمايتك."],
+  ["prohibition","منع","unit2","Smoking is under prohibition in this building.","التدخين ممنوع في هذا المبنى."],
+].map(([en,ar,cat,ex_en,ex_ar])=>({en,ar,cat,ex_en,ex_ar}));
+
+// ── Speech: works on Chrome + iOS Safari ──
+function speakText(text, rate) {
+  rate = rate || 0.82;
+  if (!window.speechSynthesis) { alert("المتصفح مش بيدعم الصوت"); return; }
+
+  const doSpeak = () => {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    // Pick English voice if available
+    const voices = window.speechSynthesis.getVoices();
+    const enVoice = voices.find(v => v.lang.startsWith('en') && v.localService)
+                 || voices.find(v => v.lang.startsWith('en'))
+                 || null;
+    if (enVoice) u.voice = enVoice;
+    u.lang = 'en-US';
+    u.rate = rate;
+    u.pitch = 1;
+    u.volume = 1;
+    window.speechSynthesis.speak(u);
+  };
+
+  // Chrome: voices may not be loaded yet on first call
+  const voices = window.speechSynthesis.getVoices();
+  if (voices.length > 0) {
+    doSpeak();
+  } else {
+    window.speechSynthesis.onvoiceschanged = () => {
+      window.speechSynthesis.onvoiceschanged = null;
+      doSpeak();
+    };
+    // Fallback: try anyway after 300ms in case event never fires
+    setTimeout(doSpeak, 300);
+  }
+}
+
+// ── State ──
+let mode = 'plan';
+let score = {total:0, correct:0, wrong:[]};
+
+// ── Weekly plan / scope ──
+// ── EXAM 2 DATA (Weeks 1+2 Ministry-style exam) ──
+// Standalone 160-word list, used ONLY for this exam — separate from the main WORDS array.
+const EXAM2_WORDS = [
+  ['student','طالب','The student studies hard.'],
+  ['teacher','مدرس','The teacher explains the lesson.'],
+  ['school','مدرسة','My school is very big.'],
+  ['study','يذاكر','I study English every day.'],
+  ['play','يلعب','They play football.'],
+  ['eat','يأكل','She eats healthy food.'],
+  ['drink','يشرب','We drink water daily.'],
+  ['happy','سعيد','He is happy today.'],
+  ['tired','متعب','I am tired now.'],
+  ['friend','صديق','Ali is my best friend.'],
+  ['book','كتاب','This book is useful.'],
+  ['write','يكتب','She writes her homework.'],
+  ['read','يقرأ','They read stories.'],
+  ['beautiful','جميل','The garden is beautiful.'],
+  ['important','مهم','English is important.'],
+  ['doctor','طبيب','My father is a doctor.'],
+  ['nurse','ممرضة','The nurse helps patients.'],
+  ['hospital','مستشفى','He works in a hospital.'],
+  ['kitchen','مطبخ','My mother is in the kitchen.'],
+  ['window','نافذة','Open the window, please.'],
+  ['door','باب','The door is closed.'],
+  ['morning','صباح','I wake up early in the morning.'],
+  ['evening','مساء','We watch TV in the evening.'],
+  ['travel','يسافر','They travel every summer.'],
+  ['country','دولة','Egypt is a beautiful country.'],
+  ['city','مدينة','Dubai is a modern city.'],
+  ['fast','سريع','The car is very fast.'],
+  ['slow','بطيء','The turtle is slow.'],
+  ['clean','نظيف','Our classroom is clean.'],
+  ['dirty','متسخ','His shoes are dirty.'],
+  ['house','بيت','My house has three rooms.'],
+  ['room','غرفة','My room is tidy.'],
+  ['garden','حديقة','We play in the garden.'],
+  ['market','سوق','She buys fruit from the market.'],
+  ['street','شارع','Cross the street carefully.'],
+  ['library','مكتبة','I study in the library.'],
+  ['mosque','مسجد','We pray at the mosque.'],
+  ['family','عائلة','My family is large.'],
+  ['mother','أم','My mother cooks well.'],
+  ['father','أب','My father works hard.'],
+  ['brother','أخ','My brother is tall.'],
+  ['sister','أخت','My sister is smart.'],
+  ['child','طفل','The child is playing.'],
+  ['neighbour','جار','My neighbour is kind.'],
+  ['help','يساعد','Please help me with my homework.'],
+  ['listen','يستمع','Listen to the teacher carefully.'],
+  ['speak','يتكلم','He speaks English well.'],
+  ['learn','يتعلم','We learn new words every day.'],
+  ['clean','ينظف','She cleans her room daily.'],
+  ['cook','يطبخ','My mother cooks dinner.'],
+  ['walk','يمشي','We walk to school every day.'],
+  ['run','يجري','He runs very fast.'],
+  ['sleep','ينام','She sleeps at ten o\'clock.'],
+  ['wake','يصحى','I wake up at six.'],
+  ['open','يفتح','Open the door, please.'],
+  ['close','يغلق','Please close the window.'],
+  ['buy','يشتري','I buy books from the market.'],
+  ['give','يعطي','He gives food to the poor.'],
+  ['ask','يسأل','She asks good questions.'],
+  ['answer','يجيب','Answer the question correctly.'],
+  ['big','كبير','The school is very big.'],
+  ['small','صغير','The cat is small.'],
+  ['tall','طويل','The building is very tall.'],
+  ['short','قصير','The road is short.'],
+  ['old','قديم','The mosque is very old.'],
+  ['new','جديد','I have a new pen.'],
+  ['good','جيد','He is a good student.'],
+  ['bad','سيئ','Smoking is a bad habit.'],
+  ['strong','قوي','He is strong and healthy.'],
+  ['weak','ضعيف','She feels weak today.'],
+  ['hot','حار','The weather is hot today.'],
+  ['cold','بارد','I drink cold water.'],
+  ['hungry','جائع','I am very hungry now.'],
+  ['thirsty','عطشان','She is thirsty after exercise.'],
+  ['busy','مشغول','The doctor is very busy.'],
+  ['free','حر / فارغ','Are you free tomorrow?'],
+  ['pen','قلم','Use a pen to write.'],
+  ['bag','حقيبة','My bag is heavy.'],
+  ['chair','كرسي','Sit on the chair.'],
+  ['table','طاولة','Put the book on the table.'],
+  ['phone','هاتف','My phone is new.'],
+  ['key','مفتاح','He lost his key.'],
+  ['water','ماء','Drink water every day.'],
+  ['bread','خبز','We eat bread every morning.'],
+  ['fruit','فاكهة','Fruit is good for health.'],
+  ['milk','حليب','Children drink milk daily.'],
+  ['sugar','سكر','Don\'t add too much sugar.'],
+  ['tea','شاي','I drink tea in the morning.'],
+  ['year','سنة','A new year starts in January.'],
+  ['week','أسبوع','There are seven days in a week.'],
+  ['today','اليوم','Today is a beautiful day.'],
+  ['tomorrow','غداً','We have an exam tomorrow.'],
+  ['yesterday','أمس','I played football yesterday.'],
+  ['now','الآن','Come here now.'],
+  ['always','دائماً','Always be kind to others.'],
+  ['never','أبداً','Never give up on your dreams.'],
+  ['sometimes','أحياناً','I sometimes watch TV.'],
+  ['soon','قريباً','She will arrive soon.'],
+  ['Egypt','مصر','Egypt is my beloved country.'],
+  ['Nile','النيل','The Nile is the longest river.'],
+  ['achieve','يحقق','She achieved her goal.'],
+  ['admit','يعترف','He admitted his mistake.'],
+  ['advise','ينصح','The doctor advised him to rest.'],
+  ['affect','يؤثر','Pollution affects our health.'],
+  ['allow','يسمح','The teacher allowed us to leave.'],
+  ['apply','يتقدم','She applied for the job.'],
+  ['avoid','يتجنب','Avoid eating junk food.'],
+  ['cause','يسبب','Smoking causes cancer.'],
+  ['celebrate','يحتفل','We celebrate Eid every year.'],
+  ['collect','يجمع','He collects old books.'],
+  ['compare','يقارن','Compare the two answers.'],
+  ['complain','يشتكي','She complained about the noise.'],
+  ['complete','يكمل','Complete the exercise.'],
+  ['concentrate','يركز','Concentrate on your studies.'],
+  ['connect','يوصل','The internet connects people.'],
+  ['consider','يعتبر','Consider all options carefully.'],
+  ['contain','يحتوي','The bottle contains water.'],
+  ['continue','يكمل','Continue reading the text.'],
+  ['contribute','يساهم','Everyone can contribute to society.'],
+  ['control','يتحكم','Control your emotions.'],
+  ['decide','يقرر','She decided to study medicine.'],
+  ['develop','يطور','Develop your English skills.'],
+  ['discuss','يناقش','We discussed the problem.'],
+  ['divide','يقسم','Divide the class into groups.'],
+  ['encourage','يشجع','She encouraged me to study.'],
+  ['establish','يأسس','He established a new school.'],
+  ['examine','يفحص','The doctor examined the patient.'],
+  ['exchange','يتبادل','We exchanged phone numbers.'],
+  ['expect','يتوقع','I expect good results.'],
+  ['experience','يختبر','He experienced many difficulties.'],
+  ['accurate','دقيق','Give an accurate answer.'],
+  ['active','نشيط','She is very active at school.'],
+  ['ancient','قديم','Egypt has many ancient temples.'],
+  ['anxious','قلقان','He feels anxious before exams.'],
+  ['artificial','اصطناعي','Artificial flowers never die.'],
+  ['aware','واعي','Be aware of your surroundings.'],
+  ['brilliant','رائع','She gave a brilliant answer.'],
+  ['capable','قادر','You are capable of success.'],
+  ['careful','حذر','Be careful on the road.'],
+  ['certain','متأكد','I am certain about the answer.'],
+  ['common','شائع','English is a common language.'],
+  ['complicated','معقد','The question is complicated.'],
+  ['curious','فضولي','Children are naturally curious.'],
+  ['dangerous','خطير','Speeding is dangerous.'],
+  ['determined','مصمم','She is determined to succeed.'],
+  ['efficient','فعّال','Find an efficient solution.'],
+  ['enormous','ضخم','The pyramid is enormous.'],
+  ['essential','أساسي','Water is essential for life.'],
+  ['excellent','ممتاز','Your English is excellent.'],
+  ['exciting','مثير','The match was exciting.'],
+  ['ability','قدرة','She has the ability to lead.'],
+  ['achievement','إنجاز','Passing the exam is a big achievement.'],
+  ['advantage','ميزة','Technology has many advantages.'],
+  ['advice','نصيحة','Follow your teacher\'s advice.'],
+  ['agreement','اتفاق','We reached an agreement.'],
+  ['ambition','طموح','Hard work turns ambition into success.'],
+  ['attempt','محاولة','Every attempt helps you learn.'],
+  ['attitude','موقف','A positive attitude helps a lot.'],
+  ['benefit','فائدة','Exercise has many benefits.'],
+  ['challenge','تحدي','Life is full of challenges.'],
+].map(([en,ar,ex_en])=>({en,ar,ex_en}));
+
+const EXAM2_PASSAGE = "Every morning, Salma wakes up early and gets ready for school. She is a student who always tries to study hard and develop her skills. Salma's family is important to her: her mother is a doctor, and her father works at a hospital too. Her brother and sister help her with homework, and her grandmother gives her good advice.\n\nLast year, Salma decided to join a small club at school. The club's aim was to celebrate Egyptian culture and discuss ways to help the local community. Members collected old books for the library and organised a market to sell fruit and bread for charity. Salma felt proud because she could contribute something useful, even though she was sometimes tired after a busy day.\n\nOne of the most exciting experiences was a trip to a village near the Nile. The students examined ancient buildings and learned how people lived long ago. Their teacher explained that visiting historical places can affect how young people think about their country. Salma was curious about everything she saw, and she felt a strong sense of achievement when the trip ended.\n\nNow, Salma is more confident and determined. She believes that small efforts can make a big difference, and she encourages her friends to try new things too.";
+
+const EXAM2_READING_QUESTIONS = [
+  { q: "The best title for this passage is ……… .", options: ["A Student's Journey of Growth","Wolves in Egypt","How to Cook Bread","The History of Football"], correct: "A Student's Journey of Growth" },
+  { q: "Salma's mother's job is ……… .", options: ["a teacher","a doctor","a nurse","an engineer"], correct: "a doctor" },
+  { q: "The word 'ancient' in the passage means ……… .", options: ["modern","very old","colourful","expensive"], correct: "very old" },
+  { q: "Salma felt a strong sense of achievement because ……… .", options: ["she finished her homework","the trip to the village ended well","she bought a new phone","her brother helped her"], correct: "the trip to the village ended well" },
+  { q: "We can infer from the passage that Salma is ……… .", options: ["lazy and careless","hard-working and curious","afraid of school","uninterested in her culture"], correct: "hard-working and curious" },
+  { q: "The word 'it' in 'when the trip ended' refers to ……… .", options: ["the school","the trip","the library","the charity market"], correct: "the trip" },
+  { q: "According to the passage, all the following are true EXCEPT ……… .", options: ["Salma's father works at a hospital.","Salma joined a club at school.","Salma never helps her community.","Salma visited a village near the Nile."], correct: "Salma never helps her community." },
+];
+
+// Fixed MRQ sentence-context synonym questions (Ministry style: sentence with target word, pick 2 of 5 synonyms)
+const EXAM2_MRQ = [
+  { sentence: "Speeding is dangerous.", word: "dangerous", options: ["risky","safe","easy","unsafe","boring"], correct: ["risky","unsafe"] },
+  { sentence: "Water is essential for life.", word: "essential", options: ["necessary","optional","vital","useless","cheap"], correct: ["necessary","vital"] },
+];
+
+// Fixed grammar questions (curriculum-grounded, interleaved with vocabulary in the real exam sequence)
+const EXAM2_GRAMMAR = [
+  { q: "She ____ to school every day.", options: ["go","goes","going","went"], correct: "goes" },
+  { q: "They ____ football yesterday.", options: ["play","played","plays","playing"], correct: "played" },
+  { q: "My brother is ____ than me.", options: ["tall","taller","tallest","more tall"], correct: "taller" },
+  { q: "____ you like tea?", options: ["Do","Does","Did","Is"], correct: "Do" },
+];
+
+const EXAM2_WRITING_SKILLS = [
+  { q: "Which sentence introduces the main idea of a paragraph?", options: ["Topic sentence","Concluding sentence","Supporting sentence","Hook"], correct: "Topic sentence" },
+  { q: "An email that starts with 'Dear Sir/Madam' is:", options: ["Informal","Formal","A text message","A diary entry"], correct: "Formal" },
+];
+
+// Indices (0-based, into EXAM2_WORDS) reserved for the 6 vocabulary fill-blank questions and 4 translation sentences,
+// chosen from the more advanced word range (100+) so sentences are substantial enough for fill-blank/translation.
+const EXAM2_VOCAB_IDX = [101,104,107,112,120,145];   // admit, allow, cause, complete, decide, efficient
+const EXAM2_TRANS_IDX = [108,115,123,126];           // celebrate, consider, divide, examine
+
+let pe2Data = null;
+
+const DAY_PLAN = [
+  {day:'0أ', name:'وحدة تأسيسية 1: ظروف وحروف جر', sub:'ظروف التكرار + حروف جر أساسية (زمان ومكان)', start:0, end:20, locked:false},
+  {day:'0ب', name:'وحدة تأسيسية 2: المقارنة والجمع', sub:'صفات المقارنة + جمع الأسماء الأساسي', start:20, end:40, locked:false},
+  {day:1, name:'Unit 1: Egypt\'s Heritage', sub:'الماضي البسيط والمستمر', start:40,  end:60, locked:false},
+  {day:2, name:'Unit 2: Hands Help, Hearts Care', sub:'أفعال الـ Modal: الضرورة والالتزام', start:60, end:80, locked:false},
+  {day:3, name:'Unit 3: Truth Vs. Lies', sub:'الحالات الشرطية (Conditionals)', start:null, end:null, locked:true},
+  {day:4, name:'Unit 4: Save and Shine', sub:'أفعال + Infinitive أو -ing', start:null, end:null, locked:true},
+  {day:5, name:'Unit 5: Using Technology at Schools', sub:'الأسماء المعدودة وغير المعدودة', start:null, end:null, locked:true},
+  {day:6, name:'Unit 6: Job Hunting', sub:'أدوات التعريف (a / an / the)', start:null, end:null, locked:true},
+];
+let selectedDay = null;   // index into DAY_PLAN, or null = all words
+let completedDays = JSON.parse(localStorage.getItem('vocabCompletedDays')||'[]');
+
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+// Builds a regex that matches the base word PLUS common inflections (plural/verb endings),
+// so sentences using "monuments" still match the word "monument", etc.
+function buildWordMatchRegex(word){
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if(/y$/i.test(word)){
+    // Word ends in 'y': allow y->ier/iest (happy -> happier) as well as plain s/ed/ing
+    const stem = escaped.slice(0, -1);
+    return new RegExp('\\b(?:' + escaped + '(?:s)?|' + stem + '(?:ier|iest|ied))\\b', 'i');
+  }
+  if(/e$/i.test(word)){
+    // Word ends in silent 'e': match either the bare word, or the stem+ing/ed/er/est (e dropped)
+    const stem = escaped.slice(0, -1);
+    return new RegExp('\\b(?:' + escaped + '(?:s|d|r|st)?|' + stem + '(?:ing|ed))\\b', 'i');
+  }
+  // Consonant doubling before -ed/-ing (admit->admitted, stop->stopped): last letter is a single
+  // consonant preceded by a single vowel. Allow an optional doubled final letter before the suffix.
+  const lastChar = word.slice(-1);
+  const isConsonant = /[bcdfghjklmnpqrstvwxyz]/i.test(lastChar);
+  const doubledVariant = isConsonant ? escaped + lastChar : '';
+  const doubledAlt = doubledVariant ? '|' + doubledVariant + '(?:ed|ing)' : '';
+  // allow optional suffix: s, es, ed, ing, d, er, est (covers plurals, past tense, gerund, comparatives)
+  return new RegExp('\\b(?:' + escaped + '(?:s|es|ed|ing|d|er|est)?' + doubledAlt + ')\\b', 'i');
+}
+
+// Finds the actual matched text (with its real inflection) inside a sentence for a given word.
+function findWordMatch(word, sentence){
+  const re = buildWordMatchRegex(word);
+  const match = sentence.match(re);
+  return match ? match[0] : null;
+}
+
+let mDeck=[], mIdx=0, currentQ=null, mAnswered=false;
+let bDeck=[], bIdx=0, currentB=null, bAnswered=false;
+let examDeck=[], examIdx=0, examAnswered=false, examLabel='';
+let tDeck=[], tIdx=0, currentT=null, tAnswered=false, tAnswerWords=[];
+let wDeck=[], wIdx=0, currentW=null, wAnswered=false;
+
+
+function getScopedWords(){
+  if(selectedDay===null) return WORDS;
+  const d = DAY_PLAN[selectedDay];
+  if(d.locked) return WORDS;
+  return WORDS.slice(d.start, d.end);
+}
+
+// Re-apply any previously-earned unlocks (from localStorage) on page load,
+// in case the person completed a unit in an earlier session.
+function recalcUnlocks(){
+  completedDays.forEach(idx => unlockNextUnit(idx));
+}
+
+function renderPlan(){
+  const grid = document.getElementById('dayGrid');
+  grid.innerHTML = DAY_PLAN.map((d,i)=>{
+    const isSelected = selectedDay===i;
+    const isDone = completedDays.includes(i);
+    if(d.locked){
+      return `<div class="day-row locked" onclick="showLockedNotice()">
+        <div class="day-num">🔒</div>
+        <div class="day-info">
+          <div class="day-name">${d.name}</div>
+          <div class="day-range">${d.sub} — قريباً</div>
+        </div>
+        <div class="day-check"></div>
+      </div>`;
+    }
+    return `<div class="day-row ${isSelected?'selected':''} ${isDone?'done':''}" onclick="selectDay(${i})">
+      <div class="day-num">${d.day}</div>
+      <div class="day-info">
+        <div class="day-name">${d.name}</div>
+        <div class="day-range">${d.sub} — كلمات ${d.start+1} – ${d.end}</div>
+      </div>
+      <div class="day-check">✓</div>
+    </div>`;
+  }).join('');
+  document.getElementById('planStartBtn').disabled = (selectedDay===null);
+}
+
+function showLockedNotice(){
+  alert('هذه الوحدة لسه متاحة. هتفتح في المراجعة الأسبوعية الجاية.');
+}
+
+function selectDay(i){
+  if(DAY_PLAN[i].locked) return;
+  selectedDay = (selectedDay===i) ? null : i;
+  renderPlan();
+  renderWordTable();
+}
+
+function renderWordTable(){
+  const wrap = document.getElementById('wordTableWrap');
+  if(selectedDay===null){
+    wrap.style.display='none';
+    return;
+  }
+  const d = DAY_PLAN[selectedDay];
+  const words = WORDS.slice(d.start, d.end);
+  document.getElementById('wordTableTitle').textContent =
+    `📖 ${d.name} — كلمات ${d.start+1} إلى ${d.end} (${words.length} كلمة)`;
+  document.getElementById('wordTableBody').innerHTML = words.map((w,idx)=>`
+    <tr>
+      <td class="t-idx">${d.start+idx+1}</td>
+      <td class="t-en">${w.en}</td>
+      <td class="t-ar">${w.ar}</td>
+      <td class="t-ex">${w.ex_en}</td>
+      <td class="t-speak"><button class="t-speak-mini" onclick="speakText('${w.en.replace(/'/g,"\\'")}',0.82)">🔊</button></td>
+    </tr>
+  `).join('');
+  wrap.style.display='block';
+}
+
+function startSelectedDay(){
+  if(selectedDay===null) return;
+  applyScope();
+  setMode('multi');
+}
+
+function clearScope(){
+  selectedDay = null;
+  applyScope();
+  renderPlan();
+  renderWordTable();
+  setMode('plan');
+}
+
+function applyScope(){
+  const banner = document.getElementById('scopeBanner');
+  const label = document.getElementById('scopeLabel');
+  if(selectedDay!==null){
+    const d = DAY_PLAN[selectedDay];
+    banner.style.display='flex';
+    label.textContent = `📍 بتدرس: ${d.name} (كلمات ${d.start+1}–${d.end})`;
+  } else {
+    banner.style.display='none';
+  }
+  // Reset all decks to the new scope
+  mDeck=shuffle([...getScopedWords()]); mIdx=0;
+  bDeck=shuffle([...getScopedWords()]); bIdx=0;
+  tDeck=shuffle([...getScopedWords()]); tIdx=0;
+  wDeck=shuffle([...getScopedWords()]); wIdx=0;
+  score={total:0,correct:0,wrong:[]};
+  updateScore();
+}
+
+function markDayComplete(){
+  if(selectedDay!==null && !completedDays.includes(selectedDay)){
+    completedDays.push(selectedDay);
+    localStorage.setItem('vocabCompletedDays', JSON.stringify(completedDays));
+    unlockNextUnit(selectedDay);
+  }
+}
+
+// Auto-unlock: once a unit is completed, if the next unit has real content ready
+// (start/end are set, not null) it becomes unlocked automatically.
+function unlockNextUnit(completedIndex){
+  const nextUnit = DAY_PLAN[completedIndex + 1];
+  if(nextUnit && nextUnit.locked && nextUnit.start !== null && nextUnit.end !== null){
+    nextUnit.locked = false;
+    renderPlan();
+  }
+}
+
+
+function updateScore(){
+  document.getElementById('sTotal').textContent=score.total;
+  document.getElementById('sCorrect').textContent=score.correct;
+  document.getElementById('sWrong').textContent=score.wrong.length;
+  let done, totalPossible;
+  if(mode==='exam'){
+    done = examIdx;
+    totalPossible = examDeck.length;
+  } else {
+    const scopeSize = getScopedWords().length;
+    totalPossible = scopeSize * 4; // multi + blank + translate + write
+    done = mIdx+bIdx+tIdx+wIdx;
+  }
+  const pct=Math.min(100,Math.round(done/Math.max(totalPossible,1)*100));
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progText').textContent=done+' / '+totalPossible;
+  document.getElementById('progPct').textContent=pct+'%';
+}
+
+function setMode(m){
+  mode=m;
+  ['plan','grammar','grammarlesson','grammarquiz','multi','blank','translate','write','exam','paperexam','paperexam2','results'].forEach(id=>{
+    document.getElementById('mode-'+id).style.display=(id===m)?'block':'none';
+  });
+  ['plan','grammar','multi','blank','translate','write','paperexam','paperexam2'].forEach(id=>{
+    document.getElementById('btn-'+id)?.classList.toggle('active',id===m);
+  });
+  if(m==='multi')renderMulti();
+  if(m==='blank')renderBlank();
+  if(m==='translate')renderTranslate();
+  if(m==='write')renderWrite();
+  if(m==='grammar')renderGrammarTopics();
+}
+
+// ── LISTEN ──
+
+// speak buttons call speakText() directly in onclick — no wrapper needed
+
+// ── MULTI ──
+function renderMulti(){
+  if(mIdx>=mDeck.length){showResults();return;}
+  mAnswered=false;
+  currentQ=mDeck[mIdx];
+  document.getElementById('qBadge').textContent='السؤال '+(mIdx+1)+' من '+mDeck.length;
+  document.getElementById('qWord').textContent=currentQ.en;
+  document.getElementById('qHint').textContent=currentQ.ex_en;
+  document.getElementById('nextQ').style.display='none';
+  const wrongs=shuffle(WORDS.filter(w=>w.ar!==currentQ.ar)).slice(0,3);
+  const opts=shuffle([currentQ,...wrongs]);
+  document.getElementById('opts').innerHTML=opts.map(o=>
+    `<button class="opt" onclick="checkMulti(this,'${o.ar}','${currentQ.ar}')">${o.ar}</button>`
+  ).join('');
+}
+
+function checkMulti(btn,chosen,correct){
+  if(mAnswered)return;
+  mAnswered=true; score.total++;
+  document.querySelectorAll('.opt').forEach(b=>{b.classList.add('done');if(b.textContent===correct)b.classList.add('correct');});
+  if(chosen===correct){score.correct++;btn.classList.add('correct');}
+  else{btn.classList.add('wrong');if(!score.wrong.find(w=>w.en===currentQ.en))score.wrong.push(currentQ);}
+  updateScore();
+  document.getElementById('nextQ').style.display='block';
+}
+function nextMulti(){mIdx++;renderMulti();}
+
+// ── FILL IN THE BLANK ──
+function renderBlank(){
+  if(bIdx>=bDeck.length){showResults();return;}
+  bAnswered=false;
+  currentB=bDeck[bIdx];
+  document.getElementById('bBadge').textContent='السؤال '+(bIdx+1)+' من '+bDeck.length;
+
+  // Build the sentence with the target word replaced by a blank
+  // Match the word (and its inflected forms like plural/past tense) case-insensitively
+  const re = buildWordMatchRegex(currentB.en);
+  let sentenceHtml;
+  if(re.test(currentB.ex_en)){
+    sentenceHtml = currentB.ex_en.replace(re, '<span class="blank-gap">______</span>');
+  } else {
+    // fallback: just append a blank if word not found verbatim (e.g. multi-word terms)
+    sentenceHtml = currentB.ex_en + ' <span class="blank-gap">______</span>';
+  }
+  document.getElementById('bSentence').innerHTML = sentenceHtml;
+  document.getElementById('bSentenceAr').textContent = currentB.ex_ar;
+  document.getElementById('bSentenceAr').style.display = 'none';
+  document.getElementById('bNext').style.display='none';
+
+  // Build 4 options: correct word + 3 distractors (same category preferred)
+  let pool = WORDS.filter(w=>w.en.toLowerCase()!==currentB.en.toLowerCase());
+  let sameCat = pool.filter(w=>w.cat===currentB.cat);
+  let distractors = shuffle(sameCat.length>=3 ? sameCat : pool).slice(0,3);
+  let opts = shuffle([currentB, ...distractors]);
+  document.getElementById('bOpts').innerHTML = opts.map(o=>
+    `<button class="blank-opt" onclick="checkBlank(this,'${o.en.replace(/'/g,"&#39;")}','${currentB.en.replace(/'/g,"&#39;")}')">${o.en}</button>`
+  ).join('');
+}
+
+function checkBlank(btn, chosen, correct){
+  if(bAnswered) return;
+  bAnswered=true; score.total++;
+  document.querySelectorAll('.blank-opt').forEach(b=>{
+    b.classList.add('done');
+    if(b.textContent.trim().toLowerCase()===correct.toLowerCase()) b.classList.add('correct');
+  });
+  if(chosen.toLowerCase()===correct.toLowerCase()){
+    score.correct++; btn.classList.add('correct');
+  } else {
+    btn.classList.add('wrong');
+    if(!score.wrong.find(w=>w.en===currentB.en)) score.wrong.push(currentB);
+  }
+  updateScore();
+  document.getElementById('bSentenceAr').style.display = 'block';
+  document.getElementById('bNext').style.display='block';
+}
+
+function nextBlank(){bIdx++;renderBlank();}
+
+// ── COMBINED EXAM (works for full week OR a single day) ──
+function startExam(words, label){
+  const types = ['multi','blank','translate','write'];
+  examDeck = shuffle([...words]).map(w => ({
+    word: w,
+    qtype: types[Math.floor(Math.random()*types.length)]
+  }));
+  examIdx = 0;
+  examLabel = label;
+  score = {total:0, correct:0, wrong:[]};
+  updateScore();
+  setMode('exam');
+  renderExam();
+}
+
+function startWeekExam(){
+  selectedDay = null; // full scope across all unlocked units
+  document.getElementById('scopeBanner').style.display='none';
+  startExam(WORDS, '📝 اختبار شامل');
+}
+
+function startDayExam(i){
+  // i: index into DAY_PLAN. Keep selectedDay as-is so plan view still reflects the chosen unit.
+  const d = DAY_PLAN[i];
+  const words = WORDS.slice(d.start, d.end);
+  startExam(words, `📝 اختبار ${d.name}`);
+}
+
+const examTypeLabels = {multi:'🎯 اختيار من متعدد', blank:'📝 كمّل الجملة', translate:'🔤 ترجم الجملة', write:'✏️ اكتب الكلمة'};
+const examTypeClass  = {multi:'tp-multi', blank:'tp-blank', translate:'tp-translate', write:'tp-write'};
+
+function renderExam(){
+  if(examIdx >= examDeck.length){ showResults(); return; }
+  examAnswered = false;
+  const item = examDeck[examIdx];
+  const w = item.word;
+  document.getElementById('examBadge').textContent = examLabel + ' — السؤال '+(examIdx+1)+' من '+examDeck.length;
+  const badge = document.getElementById('examTypeBadge');
+  badge.textContent = examTypeLabels[item.qtype];
+  badge.className = 'exam-type-badge ' + examTypeClass[item.qtype];
+  document.getElementById('examNext').style.display = 'none';
+  const body = document.getElementById('examBody');
+
+  if(item.qtype === 'multi'){
+    const wrongs = shuffle(WORDS.filter(x=>x.ar!==w.ar)).slice(0,3);
+    const opts = shuffle([w, ...wrongs]);
+    body.innerHTML = `
+      <div class="q-word">${w.en}</div>
+      <div class="q-hint">${w.ex_en}</div>
+      <button class="q-speak" onclick="speakText('${w.en.replace(/'/g,"&#39;")}')">🔊 استمع</button>
+      <div class="options" id="examOpts" style="margin-top:18px;">
+        ${opts.map(o=>`<button class="opt" onclick="checkExamMulti(this,'${o.ar}','${w.ar}')">${o.ar}</button>`).join('')}
+      </div>`;
+  }
+  else if(item.qtype === 'blank'){
+    const re = buildWordMatchRegex(w.en);
+    let sentenceHtml = re.test(w.ex_en)
+      ? w.ex_en.replace(re, '<span class="blank-gap">______</span>')
+      : w.ex_en + ' <span class="blank-gap">______</span>';
+    let pool = WORDS.filter(x=>x.en.toLowerCase()!==w.en.toLowerCase());
+    let sameCat = pool.filter(x=>x.cat===w.cat);
+    let distractors = shuffle(sameCat.length>=3 ? sameCat : pool).slice(0,3);
+    let opts = shuffle([w, ...distractors]);
+    body.innerHTML = `
+      <div class="blank-sentence">${sentenceHtml}</div>
+      <div class="blank-ar" id="examBlankAr" style="display:none;">${w.ex_ar}</div>
+      <button class="blank-speak" onclick="speakText('${w.ex_en.replace(/'/g,"&#39;")}',0.8)">🔊 استمع للجملة</button>
+      <div class="blank-options" id="examOpts" style="margin-top:14px;">
+        ${opts.map(o=>`<button class="blank-opt" onclick="checkExamBlank(this,'${o.en.replace(/'/g,"&#39;")}','${w.en.replace(/'/g,"&#39;")}')">${o.en}</button>`).join('')}
+      </div>`;
+  }
+  else if(item.qtype === 'translate'){
+    const highlighted = w.ex_en.replace(buildWordMatchRegex(w.en), `<span class="highlight">${w.en}</span>`);
+    const correctWords = w.ex_ar.split(' ').map(x=>x.trim()).filter(Boolean);
+    const otherWords = shuffle(WORDS.filter(x=>x.en!==w.en)).slice(0,4);
+    let distractors = [];
+    otherWords.forEach(x=>{
+      const wds = x.ex_ar.split(' ');
+      if(wds.length>0) distractors.push(wds[Math.floor(Math.random()*wds.length)].trim());
+    });
+    const allTiles = shuffle([
+      ...correctWords.map((x,i)=>({text:x,id:'ec'+i})),
+      ...distractors.filter(d=>d && !correctWords.includes(d)).slice(0,3).map((x,i)=>({text:x,id:'ed'+i}))
+    ]);
+    body.innerHTML = `
+      <div class="t-instruction">ترتيب الكلمات عشان تترجم الجملة الإنجليزية</div>
+      <div class="t-sentence">${highlighted}</div>
+      <button class="t-speak" onclick="speakText('${w.ex_en.replace(/'/g,"&#39;")}',0.78)">🔊 استمع للجملة</button>
+      <div class="answer-area" id="examAnswerArea"></div>
+      <div class="word-tiles" id="examTiles">
+        ${allTiles.map(t=>`<div class="tile" id="extile-${t.id}" data-id="${t.id}" data-text="${t.text}" onclick="addExamTile('${t.id}','${t.text.replace(/'/g,"&#39;")}')">${t.text}</div>`).join('')}
+      </div>
+      <div class="t-feedback" id="examTFeedback"></div>
+      <div class="t-correct-ans" id="examTCorrectAns"></div>
+      <div class="t-btns" style="margin-top:14px;">
+        <button class="t-check" onclick="checkExamTranslate()">تحقق ✓</button>
+      </div>`;
+    window._examCorrectWords = correctWords;
+    window._examAnswerWords = [];
+  }
+  else if(item.qtype === 'write'){
+    body.innerHTML = `
+      <div class="write-prompt">اكتب الكلمة الإنجليزية لـ</div>
+      <div class="write-word">${w.ar}</div>
+      <input class="write-input" type="text" id="examWInput" placeholder="Type the English word..."
+        onkeydown="if(event.key==='Enter') checkExamWrite()" autocomplete="off" autocorrect="off" spellcheck="false">
+      <div class="write-feedback" id="examWFeedback"></div>
+      <div class="write-correct-ans" id="examWCorrectAns"></div>
+      <div class="write-btns">
+        <button class="check-btn" onclick="checkExamWrite()">تحقق ✓</button>
+        <button class="skip-btn" onclick="speakText('${w.en.replace(/'/g,"&#39;")}')">🔊</button>
+      </div>`;
+    setTimeout(()=>document.getElementById('examWInput')?.focus(),100);
+  }
+}
+
+function checkExamMulti(btn, chosen, correct){
+  if(examAnswered) return;
+  examAnswered=true; score.total++;
+  document.querySelectorAll('#examOpts .opt').forEach(b=>{
+    b.classList.add('done'); if(b.textContent===correct) b.classList.add('correct');
+  });
+  const w = examDeck[examIdx].word;
+  if(chosen===correct){ score.correct++; btn.classList.add('correct'); }
+  else { btn.classList.add('wrong'); if(!score.wrong.find(x=>x.en===w.en)) score.wrong.push(w); }
+  updateScore();
+  document.getElementById('examNext').style.display='block';
+}
+
+function checkExamBlank(btn, chosen, correct){
+  if(examAnswered) return;
+  examAnswered=true; score.total++;
+  document.querySelectorAll('#examOpts .blank-opt').forEach(b=>{
+    b.classList.add('done');
+    if(b.textContent.trim().toLowerCase()===correct.toLowerCase()) b.classList.add('correct');
+  });
+  const w = examDeck[examIdx].word;
+  if(chosen.toLowerCase()===correct.toLowerCase()){ score.correct++; btn.classList.add('correct'); }
+  else { btn.classList.add('wrong'); if(!score.wrong.find(x=>x.en===w.en)) score.wrong.push(w); }
+  document.getElementById('examBlankAr').style.display='block';
+  updateScore();
+  document.getElementById('examNext').style.display='block';
+}
+
+function addExamTile(id, text){
+  if(examAnswered) return;
+  document.getElementById('extile-'+id).classList.add('used');
+  window._examAnswerWords.push({id, text});
+  renderExamAnswerArea();
+}
+function removeExamTile(idx){
+  if(examAnswered) return;
+  const removed = window._examAnswerWords.splice(idx,1)[0];
+  document.getElementById('extile-'+removed.id)?.classList.remove('used');
+  renderExamAnswerArea();
+}
+function renderExamAnswerArea(){
+  const area = document.getElementById('examAnswerArea');
+  area.classList.toggle('has-answer', window._examAnswerWords.length>0);
+  area.innerHTML = window._examAnswerWords.map((w,i)=>
+    `<div class="tile in-answer" onclick="removeExamTile(${i})">${w.text}</div>`
+  ).join('');
+}
+function checkExamTranslate(){
+  if(examAnswered || window._examAnswerWords.length===0) return;
+  examAnswered=true; score.total++;
+  const w = examDeck[examIdx].word;
+  const userAnswer = window._examAnswerWords.map(x=>x.text).join(' ');
+  const correct = window._examCorrectWords.join(' ');
+  const fb=document.getElementById('examTFeedback');
+  const ca=document.getElementById('examTCorrectAns');
+  const area=document.getElementById('examAnswerArea');
+  if(userAnswer===correct){
+    score.correct++; fb.className='t-feedback ok'; fb.textContent='✅ ممتاز!'; ca.textContent='';
+    area.querySelectorAll('.tile').forEach(t=>t.classList.add('correct-tile'));
+  } else {
+    fb.className='t-feedback err'; fb.textContent='❌ خطأ'; ca.textContent='الإجابة الصح: '+correct;
+    area.querySelectorAll('.tile').forEach(t=>t.classList.add('wrong-tile'));
+    if(!score.wrong.find(x=>x.en===w.en)) score.wrong.push(w);
+  }
+  updateScore();
+  document.getElementById('examNext').style.display='block';
+}
+
+function checkExamWrite(){
+  if(examAnswered) return;
+  const inp = document.getElementById('examWInput');
+  const val = inp.value.trim().toLowerCase();
+  if(!val) return;
+  const w = examDeck[examIdx].word;
+  const correct = w.en.toLowerCase();
+  examAnswered=true; score.total++; inp.disabled=true;
+  const fb = document.getElementById('examWFeedback');
+  const ca = document.getElementById('examWCorrectAns');
+  if(val===correct){
+    inp.classList.add('correct'); fb.className='write-feedback ok'; fb.textContent='✅ ممتاز!'; ca.textContent=''; score.correct++;
+  } else {
+    inp.classList.add('wrong'); fb.className='write-feedback err'; fb.textContent='❌ خطأ';
+    ca.textContent='الإجابة الصح: '+w.en;
+    if(!score.wrong.find(x=>x.en===w.en)) score.wrong.push(w);
+  }
+  updateScore();
+  document.getElementById('examNext').style.display='block';
+}
+
+function nextExam(){ examIdx++; renderExam(); }
+
+// ── WRITTEN EXAM (Ministry-style: all questions shown, graded on submit) ──
+let peData = null; // holds generated questions + correct answers
+
+function buildPaperExam(){
+  const pool = shuffle([...WORDS]);
+  const allAr = WORDS.map(w=>w.ar);
+  const n = WORDS.length;
+  const s1n = Math.round(n*0.4);   // ~16 of 40
+  const s2n = Math.round(n*0.3);   // ~12 of 40
+  const s3n = n - s1n - s2n;       // remaining ~12 of 40
+
+  // Section 1: MC meaning questions
+  const s1Words = pool.slice(0, s1n);
+  const s1 = s1Words.map(w=>{
+    const distractors = shuffle(allAr.filter(a=>a!==w.ar)).slice(0,3);
+    const options = shuffle([...distractors, w.ar]);
+    return { word:w, options, correct:w.ar };
+  });
+
+  // Section 2: fill-in-blank MC
+  const s2Words = pool.slice(s1n, s1n+s2n);
+  const s2 = s2Words.map(w=>{
+    const sameCat = WORDS.filter(x=>x.cat===w.cat && x.en!==w.en);
+    const pool2 = sameCat.length>=3 ? sameCat : WORDS.filter(x=>x.en!==w.en);
+    const distractors = shuffle(pool2).slice(0,3).map(x=>x.en);
+    const options = shuffle([...distractors, w.en]);
+    const re = buildWordMatchRegex(w.en);
+    const blanked = re.test(w.ex_en) ? w.ex_en.replace(re,'............') : w.ex_en+' ............';
+    return { word:w, options, correct:w.en, sentence:blanked };
+  });
+
+  // Section 3: EN->AR translation (free text)
+  const s3Words = pool.slice(s1n+s2n, s1n+s2n+s3n);
+  const s3 = s3Words.map(w=>({ word:w, sentenceEn:w.ex_en, correct:w.ex_ar }));
+
+  return { s1, s2, s3 };
+}
+
+function startPaperExam(){
+  peData = buildPaperExam();
+  document.getElementById('peIntro').style.display='none';
+  const body = document.getElementById('peExamBody');
+  body.style.display='block';
+
+  let html = '';
+
+  // Section 1
+  html += `<div class="pe-section">
+    <div class="pe-section-title">السؤال الأول: اختر الإجابة الصحيحة من بين البدائل المعطاة. (15 درجة)</div>`;
+  peData.s1.forEach((q,i)=>{
+    html += `<div class="pe-q">
+      <div class="pe-q-text"><span class="pe-q-num">${i+1})</span>The correct meaning of "<b>${q.word.en}</b>" is:</div>
+      <div class="pe-mc-options" id="pe-s1-${i}">
+        ${q.options.map((opt,j)=>`<div class="pe-mc-opt" data-val="${opt}" onclick="peSelectMC('s1',${i},${j},this)">${opt}</div>`).join('')}
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // Section 2
+  html += `<div class="pe-section">
+    <div class="pe-section-title">السؤال الثاني: اختر الكلمة المناسبة لإكمال الجملة. (10 درجات)</div>`;
+  peData.s2.forEach((q,i)=>{
+    html += `<div class="pe-q">
+      <div class="pe-q-text"><span class="pe-q-num">${i+1})</span>${q.sentence}</div>
+      <div class="pe-mc-options" id="pe-s2-${i}">
+        ${q.options.map((opt,j)=>`<div class="pe-mc-opt" data-val="${opt}" onclick="peSelectMC('s2',${i},${j},this)">${opt}</div>`).join('')}
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // Section 3
+  html += `<div class="pe-section">
+    <div class="pe-section-title">السؤال الثالث: ترجم الجمل الآتية إلى اللغة العربية. (10 درجات)</div>`;
+  peData.s3.forEach((q,i)=>{
+    html += `<div class="pe-q">
+      <div class="pe-q-text"><span class="pe-q-num">${i+1})</span>${q.sentenceEn}</div>
+      <input type="text" class="pe-text-input" id="pe-s3-${i}" dir="rtl" placeholder="اكتب الترجمة هنا...">
+      <div class="pe-correct-answer" id="pe-s3-ans-${i}"></div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="pe-submit-bar">
+    <button class="pe-submit-btn" onclick="submitPaperExam()">📤 تسليم الامتحان وعرض النتيجة</button>
+  </div>`;
+
+  body.innerHTML = html;
+}
+
+function peSelectMC(section, qIdx, optIdx, el){
+  const container = document.getElementById(`pe-${section}-${qIdx}`);
+  container.querySelectorAll('.pe-mc-opt').forEach(o=>o.classList.remove('picked'));
+  el.classList.add('picked');
+}
+
+function submitPaperExam(){
+  let totalScore = 0;
+  let s1Score = 0, s2Score = 0, s3Score = 0;
+  const wrongItems = [];
+
+  // Grade Section 1 (1 pt each, 15 total)
+  peData.s1.forEach((q,i)=>{
+    const container = document.getElementById(`pe-s1-${i}`);
+    const picked = container.querySelector('.pe-mc-opt.picked');
+    const pickedVal = picked ? picked.dataset.val : null;
+    container.querySelectorAll('.pe-mc-opt').forEach(o=>{
+      if(o.dataset.val===q.correct) o.classList.add('graded-correct');
+      else if(o===picked) o.classList.add('graded-wrong');
+    });
+    if(pickedVal===q.correct){ s1Score++; }
+    else { wrongItems.push(q.word); }
+  });
+
+  // Grade Section 2 (1 pt each, 10 total)
+  peData.s2.forEach((q,i)=>{
+    const container = document.getElementById(`pe-s2-${i}`);
+    const picked = container.querySelector('.pe-mc-opt.picked');
+    const pickedVal = picked ? picked.dataset.val : null;
+    container.querySelectorAll('.pe-mc-opt').forEach(o=>{
+      if(o.dataset.val===q.correct) o.classList.add('graded-correct');
+      else if(o===picked) o.classList.add('graded-wrong');
+    });
+    if(pickedVal===q.correct){ s2Score++; }
+    else { wrongItems.push(q.word); }
+  });
+
+  // Grade Section 3 (1 pt each, 10 total) - lenient match (trim, ignore final punctuation)
+  const normalize = s => s.trim().replace(/[.!؟،,]/g,'').replace(/\s+/g,' ');
+  peData.s3.forEach((q,i)=>{
+    const inp = document.getElementById(`pe-s3-${i}`);
+    const val = inp.value;
+    const isCorrect = normalize(val) === normalize(q.correct) && val.trim().length>0;
+    inp.disabled = true;
+    inp.classList.add(isCorrect ? 'graded-correct' : 'graded-wrong');
+    const ansEl = document.getElementById(`pe-s3-ans-${i}`);
+    ansEl.textContent = 'الترجمة الصحيحة: ' + q.correct;
+    ansEl.classList.add('show');
+    if(isCorrect){ s3Score++; }
+    else { wrongItems.push(q.word); }
+  });
+
+  totalScore = s1Score + s2Score + s3Score;
+
+  // Insert result banner at top
+  const body = document.getElementById('peExamBody');
+  const banner = document.createElement('div');
+  banner.className = 'pe-result-banner';
+  banner.innerHTML = `
+    <div class="score-big">${totalScore} / ${peData.s1.length + peData.s2.length + peData.s3.length}</div>
+    <div class="score-label">السؤال الأول: ${s1Score}/${peData.s1.length} — السؤال الثاني: ${s2Score}/${peData.s2.length} — السؤال الثالث: ${s3Score}/${peData.s3.length}</div>
+  `;
+  body.insertBefore(banner, body.firstChild);
+
+  // Disable further interaction with MC options
+  document.querySelectorAll('.pe-mc-opt').forEach(o=>{
+    o.style.pointerEvents='none';
+  });
+  document.querySelector('.pe-submit-btn').style.display='none';
+
+  // Scroll to top to show result
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+
+// ── WRITTEN EXAM 2 (Ministry-style, weeks 1+2, 160-word list) ──
+function shuffleEx2(arr){return shuffle([...arr]);}
+
+function buildPaperExam2(){
+  const pool = EXAM2_WORDS;
+  const usedEn = new Set();
+
+  // MRQ items use fixed Ministry-style sentence-context synonym questions
+  const mrq = EXAM2_MRQ.map(item=>({ ...item, options: shuffleEx2(item.options) }));
+
+  // Build the 12-question mixed sequence: 6 vocab fill-blank + 4 grammar + 2 writing-skills, interleaved
+  const vocabQs = EXAM2_VOCAB_IDX.map(idx=>{
+    const w = pool[idx];
+    usedEn.add(w.en);
+    const re = buildWordMatchRegex(w.en);
+    const blanked = re.test(w.ex_en) ? w.ex_en.replace(re,'………') : w.ex_en+' (………)';
+    const distractorPool = pool.filter(x=>x.en!==w.en && !usedEn.has(x.en));
+    const distractors = shuffleEx2(distractorPool).slice(0,3).map(x=>x.en);
+    const options = shuffleEx2([...distractors, w.en]);
+    return { kind:'vocab', qtext: blanked, options, correct: w.en };
+  });
+  const grammarQs = EXAM2_GRAMMAR.map(g=>({ kind:'grammar', qtext:g.q, options: shuffleEx2(g.options), correct: g.correct }));
+  const writingQs = EXAM2_WRITING_SKILLS.map(g=>({ kind:'writing', qtext:g.q, options: shuffleEx2(g.options), correct: g.correct }));
+
+  const sequence = [
+    vocabQs[0], vocabQs[1], grammarQs[0],
+    vocabQs[2], grammarQs[1], vocabQs[3],
+    writingQs[0], vocabQs[4], grammarQs[2],
+    vocabQs[5], grammarQs[3], writingQs[1]
+  ];
+
+  // Reading: fixed passage + fixed question bank, options shuffled per attempt
+  const reading = EXAM2_READING_QUESTIONS.map(item=>({ ...item, options: shuffleEx2(item.options) }));
+
+  // Translation: 4 fixed sentences
+  const translation = EXAM2_TRANS_IDX.map(idx=>{
+    const w = pool[idx];
+    return { word: w, sentenceEn: w.ex_en, correct: w.ar };
+  });
+
+  return { mrq, sequence, reading, translation };
+}
+
+function startPaperExam2(){
+  pe2Data = buildPaperExam2();
+  document.getElementById('pe2Intro').style.display='none';
+  const body = document.getElementById('pe2ExamBody');
+  body.style.display='block';
+
+  let html = '';
+
+  // A1: MRQ
+  html += `<div class="pe-section">
+    <div class="pe-section-title">A. Vocabulary & Structure — اختر إجابتين صحيحتين من الخمس بدائل. (2 درجة)</div>`;
+  pe2Data.mrq.forEach((q,i)=>{
+    html += `<div class="pe-q">
+      <div class="pe-q-text"><span class="pe-q-num">${i+1})</span>${q.sentence} The underlined word "<b>${q.word}</b>" is similar in meaning to:</div>
+      <div class="pe-mc-options" id="pe2-mrq-${i}">
+        ${q.options.map((opt,j)=>`<div class="pe-mc-opt" data-val="${opt.replace(/"/g,'&quot;')}" onclick="pe2SelectMRQ(${i},${j},this)">${opt}</div>`).join('')}
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // A2: mixed 12-question sequence
+  html += `<div class="pe-section">
+    <div class="pe-section-title">اختر الإجابة الصحيحة من بين البدائل. (12 درجة)</div>`;
+  pe2Data.sequence.forEach((q,i)=>{
+    html += `<div class="pe-q">
+      <div class="pe-q-text"><span class="pe-q-num">${i+1})</span>${q.qtext}</div>
+      <div class="pe-mc-options" id="pe2-seq-${i}">
+        ${q.options.map((opt,j)=>`<div class="pe-mc-opt" data-val="${opt.replace(/"/g,'&quot;')}" onclick="pe2SelectMC('seq',${i},${j},this)">${opt}</div>`).join('')}
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // B: Reading
+  const paraHtml = EXAM2_PASSAGE.split('\n\n').map(p=>`<p style="margin-bottom:10px;">${p}</p>`).join('');
+  html += `<div class="pe-section">
+    <div class="pe-section-title">B. Reading — اقرأ القطعة ثم أجب عن الأسئلة. (7 درجات)</div>
+    <div class="pe-reading-passage" style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;font-size:.85rem;line-height:1.7;">${paraHtml}</div>`;
+  pe2Data.reading.forEach((q,i)=>{
+    html += `<div class="pe-q">
+      <div class="pe-q-text"><span class="pe-q-num">${i+1})</span>${q.q}</div>
+      <div class="pe-mc-options" id="pe2-read-${i}">
+        ${q.options.map((opt,j)=>`<div class="pe-mc-opt" data-val="${opt.replace(/"/g,'&quot;')}" onclick="pe2SelectMC('read',${i},${j},this)">${opt}</div>`).join('')}
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // C: Translation
+  html += `<div class="pe-section">
+    <div class="pe-section-title">C. Translation — ترجم الجمل الآتية إلى اللغة العربية. (4 درجات)</div>`;
+  pe2Data.translation.forEach((q,i)=>{
+    html += `<div class="pe-q">
+      <div class="pe-q-text"><span class="pe-q-num">${i+1})</span>${q.sentenceEn}</div>
+      <input type="text" class="pe-text-input" id="pe2-trans-${i}" dir="rtl" placeholder="اكتب الترجمة هنا...">
+      <div class="pe-correct-answer" id="pe2-trans-ans-${i}"></div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // D: Writing paragraph
+  html += `<div class="pe-section">
+    <div class="pe-section-title">D. Writing — اكتب فقرة من 80-100 كلمة. (5 درجات)</div>
+    <div class="pe-q-text" style="margin-bottom:10px;">Write a paragraph of about 80-100 words about "My Family and My School". Use at least SIX of the words you have studied. Your paragraph should have a topic sentence, supporting sentences, and a concluding sentence.</div>
+    <textarea id="pe2-writing" dir="ltr" rows="8" style="width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:12px;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:.85rem;" placeholder="Write your paragraph here..."></textarea>
+    <div style="font-size:.72rem;color:var(--muted);margin-top:8px;font-family:'Tajawal',sans-serif;">توزيع درجات الكتابة: 1.0 ملاءمة الأفكار — 1.0 اختيار المفردات — 1.0 القواعد — 1.0 علامات الترقيم والإملاء — 1.0 تنظيم الفقرة</div>
+  </div>`;
+
+  html += `<div class="pe-submit-bar">
+    <button class="pe-submit-btn" onclick="submitPaperExam2()">📤 تسليم الامتحان وعرض النتيجة</button>
+  </div>`;
+
+  body.innerHTML = html;
+}
+
+function pe2SelectMC(section, qIdx, optIdx, el){
+  const container = document.getElementById(`pe2-${section}-${qIdx}`);
+  container.querySelectorAll('.pe-mc-opt').forEach(o=>o.classList.remove('picked'));
+  el.classList.add('picked');
+}
+
+function pe2SelectMRQ(qIdx, optIdx, el){
+  const container = document.getElementById(`pe2-mrq-${qIdx}`);
+  const picked = container.querySelectorAll('.pe-mc-opt.picked');
+  if(el.classList.contains('picked')){
+    el.classList.remove('picked');
+  } else {
+    if(picked.length>=2){
+      picked[0].classList.remove('picked'); // keep most recent 2
+    }
+    el.classList.add('picked');
+  }
+}
+
+function submitPaperExam2(){
+  let mrqScore = 0, seqScore = 0, readScore = 0, transScore = 0;
+  const halfMark = 0.5;
+
+  // Grade MRQ (0.5 per correct pick, 2 marks total = 2 picks x 2 questions x 0.5)
+  pe2Data.mrq.forEach((q,i)=>{
+    const container = document.getElementById(`pe2-mrq-${i}`);
+    const pickedEls = [...container.querySelectorAll('.pe-mc-opt')];
+    pickedEls.forEach(o=>{
+      const isPicked = o.classList.contains('picked');
+      const isCorrect = q.correct.includes(o.dataset.val);
+      if(isCorrect) o.classList.add('graded-correct');
+      else if(isPicked) o.classList.add('graded-wrong');
+      if(isPicked && isCorrect) mrqScore += halfMark;
+    });
+  });
+
+  // Grade sequence (1 mark each, 12 total)
+  pe2Data.sequence.forEach((q,i)=>{
+    const container = document.getElementById(`pe2-seq-${i}`);
+    const picked = container.querySelector('.pe-mc-opt.picked');
+    const pickedVal = picked ? picked.dataset.val : null;
+    container.querySelectorAll('.pe-mc-opt').forEach(o=>{
+      if(o.dataset.val===String(q.correct)) o.classList.add('graded-correct');
+      else if(o===picked) o.classList.add('graded-wrong');
+    });
+    if(pickedVal===String(q.correct)) seqScore++;
+  });
+
+  // Grade reading (1 mark each, 7 total)
+  pe2Data.reading.forEach((q,i)=>{
+    const container = document.getElementById(`pe2-read-${i}`);
+    const picked = container.querySelector('.pe-mc-opt.picked');
+    const pickedVal = picked ? picked.dataset.val : null;
+    container.querySelectorAll('.pe-mc-opt').forEach(o=>{
+      if(o.dataset.val===q.correct) o.classList.add('graded-correct');
+      else if(o===picked) o.classList.add('graded-wrong');
+    });
+    if(pickedVal===q.correct) readScore++;
+  });
+
+  // Grade translation (1 mark each, lenient match, 4 total)
+  const normalize = s => s.trim().replace(/[.!؟،,]/g,'').replace(/\s+/g,' ');
+  pe2Data.translation.forEach((q,i)=>{
+    const inp = document.getElementById(`pe2-trans-${i}`);
+    const val = inp.value;
+    const isCorrect = normalize(val) === normalize(q.correct) && val.trim().length>0;
+    inp.disabled = true;
+    inp.classList.add(isCorrect ? 'graded-correct' : 'graded-wrong');
+    const ansEl = document.getElementById(`pe2-trans-ans-${i}`);
+    ansEl.textContent = 'الترجمة الصحيحة: ' + q.correct;
+    ansEl.classList.add('show');
+    if(isCorrect) transScore++;
+  });
+
+  // Writing: not auto-graded (free text), just lock it and note manual review
+  const writingEl = document.getElementById('pe2-writing');
+  writingEl.disabled = true;
+
+  const totalScore = mrqScore + seqScore + readScore + transScore;
+  const totalMax = 2 + 12 + 7 + 4; // 25 auto-graded out of 30 (writing 5 marks reviewed manually)
+
+  const body = document.getElementById('pe2ExamBody');
+  const banner = document.createElement('div');
+  banner.className = 'pe-result-banner';
+  banner.innerHTML = `
+    <div class="score-big">${totalScore} / ${totalMax}</div>
+    <div class="score-label">A) MRQ: ${mrqScore}/2 — A) باقي: ${seqScore}/12 — B) Reading: ${readScore}/7 — C) Translation: ${transScore}/4 — D) Writing: تُقيَّم يدوياً (5 درجات)</div>
+  `;
+  body.insertBefore(banner, body.firstChild);
+
+  document.querySelectorAll('#pe2ExamBody .pe-mc-opt').forEach(o=>{ o.style.pointerEvents='none'; });
+  document.querySelector('#pe2ExamBody .pe-submit-btn').style.display='none';
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+
+function renderTranslate(){
+  if(tIdx>=tDeck.length){showResults();return;}
+  tAnswered=false; tAnswerWords=[];
+  currentT=tDeck[tIdx];
+  document.getElementById('tBadge').textContent='السؤال '+(tIdx+1)+' من '+tDeck.length;
+  document.getElementById('tFeedback').textContent='';
+  document.getElementById('tFeedback').className='t-feedback';
+  document.getElementById('tCorrectAns').textContent='';
+  document.getElementById('tNext').style.display='none';
+  document.getElementById('answerArea').innerHTML='';
+  document.getElementById('answerArea').classList.remove('has-answer');
+
+  // Show EN sentence, highlight the key word
+  const sen = currentT.ex_en;
+  const highlighted = sen.replace(new RegExp('\b'+currentT.en+'\b','i'),
+    `<span class="highlight">${currentT.en}</span>`);
+  document.getElementById('tSentence').innerHTML = highlighted;
+
+  // Build Arabic word tiles: correct answer words + distractors
+  const correctWords = currentT.ex_ar.split(' ').map(w=>w.trim()).filter(Boolean);
+  
+  // Get distractor words from other sentences
+  const distractors = [];
+  const otherWords = WORDS
+    .filter(w=>w.en!==currentT.en)
+    .sort(()=>Math.random()-0.5)
+    .slice(0,4);
+  otherWords.forEach(w=>{
+    const wds = w.ex_ar.split(' ');
+    if(wds.length>0) distractors.push(wds[Math.floor(Math.random()*wds.length)].trim());
+  });
+
+  // Combine and shuffle, keep track of correct ones
+  const allTiles = shuffle([...correctWords.map((w,i)=>({text:w,id:'c'+i,isCorrect:true})),
+    ...distractors.filter(d=>d && !correctWords.includes(d)).slice(0,3).map((w,i)=>({text:w,id:'d'+i,isCorrect:false}))
+  ]);
+
+  const tilesEl = document.getElementById('wordTiles');
+  tilesEl.innerHTML = allTiles.map(t=>
+    `<div class="tile" id="tile-${t.id}" data-id="${t.id}" data-text="${t.text}" onclick="addTile('${t.id}','${t.text}')">${t.text}</div>`
+  ).join('');
+
+  // Store correct answer for checking
+  currentT._correctWords = correctWords;
+  currentT._allTiles = allTiles;
+}
+
+
+
+function addTile(id, text){
+  if(tAnswered) return;
+  document.getElementById('tile-'+id).classList.add('used');
+  tAnswerWords.push({id, text});
+  renderAnswerArea();
+}
+
+function renderAnswerArea(){
+  const area = document.getElementById('answerArea');
+  area.classList.toggle('has-answer', tAnswerWords.length>0);
+  area.innerHTML = tAnswerWords.map((w,i)=>
+    `<div class="tile in-answer" onclick="removeTile(${i})">${w.text}</div>`
+  ).join('');
+}
+
+function removeTile(idx){
+  if(tAnswered) return;
+  const removed = tAnswerWords.splice(idx,1)[0];
+  document.getElementById('tile-'+removed.id)?.classList.remove('used');
+  renderAnswerArea();
+}
+
+function handleAnswerClick(e){} // handled by tile onclick
+
+function checkTranslate(){
+  if(tAnswered||tAnswerWords.length===0) return;
+  tAnswered=true; score.total++;
+  const userAnswer = tAnswerWords.map(w=>w.text).join(' ');
+  const correct = currentT._correctWords.join(' ');
+  const fb=document.getElementById('tFeedback');
+  const ca=document.getElementById('tCorrectAns');
+  
+  // Mark tiles
+  const area=document.getElementById('answerArea');
+  if(userAnswer===correct){
+    score.correct++;
+    fb.className='t-feedback ok'; fb.textContent='✅ ممتاز!'; ca.textContent='';
+    area.querySelectorAll('.tile').forEach(t=>t.classList.add('correct-tile'));
+  } else {
+    fb.className='t-feedback err'; fb.textContent='❌ خطأ';
+    ca.textContent='الإجابة الصح: '+correct;
+    area.querySelectorAll('.tile').forEach(t=>t.classList.add('wrong-tile'));
+    if(!score.wrong.find(w=>w.en===currentT.en)) score.wrong.push(currentT);
+  }
+  updateScore();
+  document.getElementById('tNext').style.display='inline-block';
+}
+
+function nextTranslate(){tIdx++;renderTranslate();}
+function skipTranslate(){tIdx++;renderTranslate();}
+
+// ── WRITE ──
+function renderWrite(){
+  if(wIdx>=wDeck.length){showResults();return;}
+  wAnswered=false;
+  currentW=wDeck[wIdx];
+  document.getElementById('wWord').textContent=currentW.ar;
+  document.getElementById('wFeedback').textContent='';
+  document.getElementById('wCorrectAns').textContent='';
+  const inp=document.getElementById('wInput');
+  inp.value=''; inp.className='write-input'; inp.disabled=false;
+  setTimeout(()=>inp.focus(),100);
+}
+
+function checkWrite(){
+  if(wAnswered) return;
+  const inp=document.getElementById('wInput');
+  const val=inp.value.trim().toLowerCase();
+  const correct=currentW.en.toLowerCase();
+  if(!val) return;
+  wAnswered=true; score.total++; inp.disabled=true;
+  const fb=document.getElementById('wFeedback');
+  const ca=document.getElementById('wCorrectAns');
+  if(val===correct){
+    inp.classList.add('correct'); fb.className='write-feedback ok'; fb.textContent='✅ ممتاز!'; ca.textContent=''; score.correct++;
+  } else {
+    inp.classList.add('wrong'); fb.className='write-feedback err'; fb.textContent='❌ خطأ';
+    ca.textContent='الإجابة الصح: '+currentW.en;
+    if(!score.wrong.find(w=>w.en===currentW.en)) score.wrong.push(currentW);
+  }
+  updateScore();
+  setTimeout(()=>{wIdx++;renderWrite();},1600);
+}
+function skipWrite(){wIdx++;renderWrite();}
+
+// ── RESULTS ──
+function showResults(){
+  setMode('results');
+  markDayComplete();
+  const pct=Math.round(score.correct/Math.max(score.total,1)*100);
+  document.getElementById('rScore').textContent=score.correct;
+  document.querySelector('.result-circle .sm').textContent='من '+score.total;
+  let msg,sub;
+  if(pct>=90){msg='🏆 ممتاز! أنت نجم!';sub='درجة رائعة — استمري كده!';}
+  else if(pct>=70){msg='🎉 كويس جداً!';sub='تقدري تتحسني أكتر بمراجعة الكلمات الغلط.';}
+  else if(pct>=50){msg='💪 كويس، بس في مجال للتحسن';sub='راجعي الكلمات دي وعيدي الاختبار.';}
+  else{msg='📚 محتاجة مراجعة أكتر';sub='مش مشكلة — التكرار هو السر!';}
+  document.getElementById('rMsg').textContent=msg;
+  document.getElementById('rSub').textContent=sub;
+  const wl=document.getElementById('wrongList');
+  if(score.wrong.length>0){
+    wl.innerHTML=`<h3>⚠️ الكلمات اللي محتاجة مراجعة (${score.wrong.length})</h3>`
+      +score.wrong.map(w=>`<div class="wrong-item"><span class="en">${w.en}</span><span class="ar">${w.ar}</span><button class="hear" onclick="speakText('${w.en}')">🔊</button></div>`).join('');
+  } else { wl.innerHTML=''; }
+}
+
+function restart(){
+  score={total:0,correct:0,wrong:[]};
+  const scoped = getScopedWords();
+  mDeck=shuffle([...scoped]);mIdx=0;
+  bDeck=shuffle([...scoped]);bIdx=0;
+  tDeck=shuffle([...scoped]);tIdx=0;
+  wDeck=shuffle([...scoped]);wIdx=0;
+  updateScore();
+  renderPlan();
+  renderWordTable();
+  setMode('plan');
+}
+
+
+
+// ── GRAMMAR ──
+const GRAMMAR_TOPICS = [
+  {
+    id: 'past_simple_basics',
+    icon: '🔰',
+    name: 'الماضي البسيط — أساسيات',
+    sub: 'وحدة تأسيسية — مراجعة الأساسيات',
+    title: 'الماضي البسيط — المراجعة الأساسية',
+    rules: [
+      {
+        heading: 'متى نستخدم الماضي البسيط؟',
+        text: 'نستخدم الماضي البسيط للتعبير عن حدث أو فعل حدث وانتهى بالكامل في الماضي.',
+        examples: [
+          ['I visited my grandmother yesterday.', 'زرت جدتي بالأمس.'],
+          ['She finished her homework two hours ago.', 'أنهت واجبها منذ ساعتين.'],
+        ]
+      },
+      {
+        heading: 'الأفعال المنتظمة (Regular Verbs)',
+        formula: 'الفعل + ed',
+        text: 'معظم الأفعال في الإنجليزية تتحول للماضي بإضافة (ed) في آخرها.',
+        examples: [
+          ['play → played', 'لعب → played'],
+          ['watch → watched', 'شاهد → watched'],
+          ['We played football last week.', 'لعبنا كرة القدم الأسبوع الماضي.'],
+        ]
+      },
+      {
+        heading: 'الأفعال الشاذة (Irregular Verbs)',
+        text: 'بعض الأفعال لا تتبع قاعدة (ed) وتتغير صورتها بالكامل في الماضي، ويجب حفظها.',
+        examples: [
+          ['go → went', 'ذهب → went'],
+          ['see → saw', 'رأى → saw'],
+          ['have → had', 'كان لديه → had'],
+          ['He went to school by bus yesterday.', 'ذهب إلى المدرسة بالأتوبيس بالأمس.'],
+        ]
+      },
+      {
+        heading: 'صيغة النفي والسؤال',
+        formula: 'النفي: didn\'t + مصدر الفعل — السؤال: Did + فاعل + مصدر الفعل؟',
+        text: 'في النفي والسؤال، يرجع الفعل لصورته الأصلية (المصدر) بدون ed، ونستخدم didn\'t أو Did.',
+        examples: [
+          ['I didn\'t watch TV last night.', 'لم أشاهد التلفاز الليلة الماضية.'],
+          ['Did you finish your homework?', 'هل أنهيت واجبك؟'],
+        ]
+      },
+      {
+        heading: 'كلمات تدل على الماضي البسيط',
+        text: 'هذه الكلمات تساعدنا على معرفة أن الجملة في الماضي البسيط: yesterday, last week/month/year, ago, in 2020 (سنة محددة في الماضي).',
+        examples: [
+          ['My family travelled to Alexandria last summer.', 'سافرت أسرتي إلى الإسكندرية الصيف الماضي.'],
+        ]
+      },
+    ],
+    table: {
+      headers: ['الصيغة', 'التكوين', 'مثال'],
+      rows: [
+        ['مثبتة', 'فعل + ed (أو شاذ)', 'She studied hard.'],
+        ['منفية', "didn't + مصدر", "She didn't study."],
+        ['سؤال', 'Did + فاعل + مصدر؟', 'Did she study?'],
+      ]
+    },
+    note: 'لازم تحفظي قائمة أهم الأفعال الشاذة (go, see, have, do, eat, write...) لأنها أساس كل الأزمنة اللي بعد كده.'
+  },
+  {
+    id: 'comparatives_superlatives',
+    icon: '📊',
+    name: 'المقارنة بين الصفات',
+    sub: 'وحدة تأسيسية — مراجعة الأساسيات',
+    title: 'صيغ المقارنة والتفضيل — Comparatives & Superlatives',
+    rules: [
+      {
+        heading: 'الصفة القصيرة (مقطع واحد أو مقطعين)',
+        formula: 'المقارنة: صفة + er + than — التفضيل: the + صفة + est',
+        text: 'الصفات القصيرة (حرف أو حرفين) تأخذ er في المقارنة وest في التفضيل.',
+        examples: [
+          ['Cairo is bigger than Luxor.', 'القاهرة أكبر من الأقصر.'],
+          ['The Nile is the longest river in Africa.', 'النيل أطول نهر في أفريقيا.'],
+        ]
+      },
+      {
+        heading: 'مضاعفة الحرف الأخير',
+        text: 'إذا انتهت الصفة القصيرة بحرف ساكن واحد بعد حرف متحرك واحد، يُضاعف الحرف الأخير قبل إضافة er/est.',
+        examples: [
+          ['big → bigger → the biggest', 'كبير → أكبر → الأكبر'],
+          ['hot → hotter → the hottest', 'حار → أحر → الأشد حرارة'],
+        ]
+      },
+      {
+        heading: 'الصفة الطويلة (مقطعين أو أكثر)',
+        formula: 'المقارنة: more + صفة + than — التفضيل: the most + صفة',
+        text: 'الصفات الطويلة لا تتغير صورتها، بل نضيف قبلها more للمقارنة وthe most للتفضيل.',
+        examples: [
+          ['This book is more interesting than that one.', 'هذا الكتاب أكثر تشويقاً من ذلك.'],
+          ['This is the most beautiful place I have visited.', 'هذا أجمل مكان زرته.'],
+        ]
+      },
+      {
+        heading: 'الصفات الشاذة',
+        text: 'بعض الصفات لا تتبع القاعدة العادية وتتغير صورتها بالكامل في المقارنة والتفضيل.',
+        examples: [
+          ['good → better → the best', 'جيد → أفضل → الأفضل'],
+          ['bad → worse → the worst', 'سيئ → أسوأ → الأسوأ'],
+          ['far → farther → the farthest', 'بعيد → أبعد → الأبعد'],
+        ]
+      },
+      {
+        heading: 'صيغة التساوي',
+        formula: 'as + صفة + as',
+        text: 'نستخدم هذه الصيغة للتعبير عن أن شيئين متساويان في صفة معينة.',
+        examples: [
+          ['My phone is as expensive as yours.', 'هاتفي غالٍ بقدر هاتفك.'],
+        ]
+      },
+    ],
+    table: {
+      headers: ['نوع الصفة', 'المقارنة', 'التفضيل'],
+      rows: [
+        ['قصيرة', 'tall → taller', 'the tallest'],
+        ['تنتهي بـ y', 'happy → happier', 'the happiest'],
+        ['طويلة', 'more important', 'the most important'],
+      ]
+    },
+    note: 'كلمة than تأتي دائماً بعد صيغة المقارنة، وأداة the تأتي دائماً قبل صيغة التفضيل.'
+  },
+  {
+    id: 'plurals',
+    icon: '🔢',
+    name: 'جمع الأسماء',
+    sub: 'وحدة تأسيسية — مراجعة الأساسيات',
+    title: 'جمع الأسماء — Plural Nouns',
+    rules: [
+      {
+        heading: 'الجمع المنتظم (إضافة s)',
+        formula: 'اسم + s',
+        text: 'معظم الأسماء تُجمع بإضافة (s) في آخرها مباشرة.',
+        examples: [
+          ['book → books', 'كتاب → كتب'],
+          ['I have three books on my desk.', 'لدي ثلاثة كتب على مكتبي.'],
+        ]
+      },
+      {
+        heading: 'الأسماء المنتهية بـ s, x, ch, sh',
+        formula: 'اسم + es',
+        text: 'الأسماء المنتهية بهذه الحروف تُجمع بإضافة (es) لتسهيل النطق.',
+        examples: [
+          ['bus → buses', 'أتوبيس → أتوبيسات'],
+          ['box → boxes', 'صندوق → صناديق'],
+          ['watch → watches', 'ساعة → ساعات'],
+        ]
+      },
+      {
+        heading: 'الأسماء المنتهية بحرف y',
+        text: 'إذا سبق الـ y حرف ساكن، تتحول الـ y إلى ies. وإذا سبقها حرف متحرك، تُضاف s فقط بدون تغيير.',
+        examples: [
+          ['city → cities', 'مدينة → مدن'],
+          ['day → days', 'يوم → أيام'],
+        ]
+      },
+      {
+        heading: 'الأسماء المنتهية بـ f أو fe',
+        text: 'بعض هذه الأسماء تتحول الـ f/fe إلى ves في الجمع.',
+        examples: [
+          ['knife → knives', 'سكين → سكاكين'],
+          ['leaf → leaves', 'ورقة شجر → أوراق'],
+        ]
+      },
+      {
+        heading: 'الجمع الشاذ (Irregular Plurals)',
+        text: 'بعض الأسماء لا تتبع أي قاعدة منتظمة وتتغير صورتها بالكامل في الجمع، ويجب حفظها.',
+        examples: [
+          ['child → children', 'طفل → أطفال'],
+          ['man → men', 'رجل → رجال'],
+          ['woman → women', 'امرأة → نساء'],
+          ['tooth → teeth', 'سنة → أسنان'],
+          ['foot → feet', 'قدم → أقدام'],
+        ]
+      },
+      {
+        heading: 'أسماء لا تتغير في الجمع',
+        text: 'بعض الأسماء لها صورة واحدة للمفرد والجمع.',
+        examples: [
+          ['sheep → sheep', 'خروف → خراف'],
+          ['fish → fish', 'سمكة → أسماك'],
+        ]
+      },
+    ],
+    table: {
+      headers: ['القاعدة', 'مفرد', 'جمع'],
+      rows: [
+        ['s + اسم', 'cat', 'cats'],
+        ['es بعد s/x/ch/sh', 'box', 'boxes'],
+        ['y → ies', 'city', 'cities'],
+        ['شاذ', 'child', 'children'],
+      ]
+    },
+    note: 'لازم تحفظي قائمة أهم الجموع الشاذة (child, man, woman, tooth, foot, mouse) لأنها بتتكرر كثير في الامتحانات.'
+  },
+  {
+    id: 'past_simple_continuous',
+    icon: '📜',
+    name: 'Past Simple & Past Continuous',
+    sub: 'من منهج Unit 1 — Egypt\'s Heritage',
+    title: 'الماضي البسيط والماضي المستمر',
+    rules: [
+      {
+        heading: 'الماضي البسيط (Past Simple) — التكوين',
+        formula: 'Verb + ed / d / ied  (أو الفعل الشاذ V2)',
+        text: 'نستخدم الماضي البسيط للتعبير عن حدث اكتمل بالكامل في الماضي، أو لسرد أحداث متتالية، أو لعادة انتهت في الماضي.',
+        examples: [
+          ['The Egyptians taught the world what civilization was.', 'علّم المصريون العالم معنى الحضارة.'],
+          ['Yesterday, Omar went to school then he took the exam.', 'بالأمس، ذهب عمر إلى المدرسة ثم خضع للامتحان.'],
+        ]
+      },
+      {
+        heading: 'صيغة السؤال في الماضي البسيط',
+        formula: 'Did + فاعل + مصدر الفعل ...؟',
+        text: 'نستخدم Did في بداية السؤال، والفعل بعدها يرجع لصورته الأصلية (المصدر) بدون ed.',
+        examples: [
+          ['Did you speak to Tamer yesterday?', 'هل تحدثت مع تامر بالأمس؟'],
+        ]
+      },
+      {
+        heading: 'صيغة المجهول في الماضي البسيط',
+        formula: 'مفعول + was/were + التصريف الثالث (P.P)',
+        text: 'تُستخدم هذه الصيغة عندما يكون التركيز على الفعل نفسه لا على من قام به.',
+        examples: [
+          ['Salama was taken to hospital last week.', 'تم نقل سلامة إلى المستشفى الأسبوع الماضي.'],
+        ]
+      },
+      {
+        heading: 'الماضي المستمر (Past Continuous)',
+        formula: 'was / were + verb(-ing)',
+        text: 'نستخدم الماضي المستمر للتعبير عن حدث كان مستمراً في لحظة معينة من الماضي.',
+        examples: [
+          ['At 2 o\'clock, Sama was returning home.', 'في الساعة الثانية، كانت سما عائدة إلى المنزل.'],
+          ['Yara was watching the new film all night yesterday.', 'كانت يارا تشاهد الفيلم الجديد طوال الليل بالأمس.'],
+        ]
+      },
+      {
+        heading: 'صيغة السؤال والمجهول في الماضي المستمر',
+        formula: 'السؤال: Was/Were + فاعل + Ving؟ — المجهول: مفعول + was/were + being + P.P',
+        text: 'نفس قواعد السؤال والمجهول تنطبق على الماضي المستمر مع تغيير شكل الفعل المناسب.',
+        examples: [
+          ['Were you studying at 5 p.m yesterday?', 'هل كنت تذاكر في الساعة الخامسة مساءً بالأمس؟'],
+          ['The baby was being bathed by his mother.', 'كان الطفل يتم تحميمه من قِبَل والدته.'],
+        ]
+      },
+      {
+        heading: 'الجمع بين الزمنين',
+        text: 'نستخدم الماضي المستمر مع الماضي البسيط للتعبير عن حدث قصير حدث بينما كان حدث آخر أطول مستمراً في الماضي.',
+        examples: [
+          ['Mr. Ramy was calling his wife when he dropped his mobile.', 'كان السيد رامي يتصل بزوجته عندما أسقط هاتفه المحمول.'],
+        ]
+      },
+      {
+        heading: 'While / As / Just as / When / During',
+        text: 'تُستخدم While, As, Just as, When مع جملة فعلية (فاعل + فعل)، أما During فتُتبع باسم لا بجملة، وتعطي نفس معنى While تقريباً.',
+        examples: [
+          ['While Rodayna was going home, she met her friends.', 'بينما كانت رودينا عائدة إلى المنزل، قابلت صديقاتها.'],
+          ['When Ahmed arrived home, mother was serving lunch.', 'عندما وصل أحمد إلى المنزل، كانت الأم تقدّم الغداء.'],
+          ['During the match, the player fell and broke his leg.', 'خلال المباراة، سقط اللاعب وكسر رجله.'],
+        ]
+      },
+      {
+        heading: 'While + فعل بصيغة ing (بدون فاعل)',
+        text: 'إذا لم يكن هناك فاعل بعد While، يأتي الفعل بعدها في صيغة (ing) مباشرة.',
+        examples: [
+          ['While watching a movie, I fell asleep.', 'بينما كنت أشاهد فيلماً، غفوت.'],
+        ]
+      },
+      {
+        heading: 'On + ing — بمعنى "عند / بمجرد"',
+        text: 'تُستخدم On + فعل بصيغة ing للتعبير عن حدث وقع فور حدوث حدث آخر، وتعطي معنى السرعة (يساوي When في المعنى).',
+        examples: [
+          ['On seeing the accident, Omar called the police.', 'بمجرد رؤية الحادث، اتصل عمر بالشرطة.'],
+        ]
+      },
+      {
+        heading: 'While / When + اسم أو صفة (بدون فعل)',
+        text: 'يمكن أن يأتي بعد While أو When اسم أو صفة مباشرة دون فعل، خصوصاً إذا كان الفاعل في الجملتين نفس الشخص.',
+        examples: [
+          ['While in Paris, I saw the Eiffel tower.', 'بينما كنت في باريس، رأيت برج إيفل.'],
+          ['When being ill, my sister saw a doctor.', 'عندما كانت مريضة، ذهبت أختي للطبيب.'],
+        ]
+      },
+      {
+        heading: 'الأفعال الثابتة (Stative Verbs)',
+        text: 'بعض الأفعال لا تُستخدم في صيغة الاستمرار مطلقاً، حتى لو كانت تصف حالة في الماضي، مثل: be, love, like, want, (look بمعنى seem), (have بمعنى possess).',
+        examples: [
+          ['Joury was tidying her room while Adam was watching TV.', 'كانت جوري تنظف غرفتها بينما كان آدم يشاهد التلفاز.'],
+          ['Arwa owned a car when she was 18.', 'امتلكت أروى سيارة عندما كانت في الثامنة عشرة. (وليس was owning)'],
+        ]
+      },
+    ],
+    table: {
+      headers: ['الزمن', 'التكوين', 'مثال'],
+      rows: [
+        ['Past Simple', 'V2 / Verb + ed', 'She visited the museum.'],
+        ['Past Continuous', 'was/were + V-ing', 'She was visiting the museum at 5 pm.'],
+      ]
+    },
+    note: 'تذكر: During + اسم، بينما While/When/As + جملة فعلية كاملة. وتذكر أن الأفعال الثابتة لا تأتي أبداً بصيغة ing.'
+  },
+  {
+    id: 'modal_verbs',
+    icon: '⚖️',
+    name: 'Modal Verbs: should, must, have to',
+    sub: 'من منهج Unit 2 — Hands Help, Hearts Care',
+    title: 'أفعال الـ Modal: النصيحة، القواعد، والالتزام',
+    rules: [
+      {
+        heading: 'Should / Shouldn\'t — النصيحة والاقتراح',
+        text: 'نستخدم should للنصيحة والاقتراح، وshouldn\'t للتحذير من فعل شيء.',
+        examples: [
+          ['You should always take a shower every day in hot weather.', 'يجب أن تستحم كل يوم في الطقس الحار.'],
+          ['You shouldn\'t take your umbrella today. It\'s not sunny.', 'لا حاجة لأخذ شمسيتك اليوم. الطقس ليس مشمساً.'],
+        ]
+      },
+      {
+        heading: 'Must / Mustn\'t — القواعد والقوانين',
+        text: 'نستخدم must للقواعد والقوانين الملزمة.',
+        examples: [
+          ['Drivers must follow traffic rules.', 'يجب على السائقين اتباع قواعد المرور.'],
+        ]
+      },
+      {
+        heading: 'Must / Mustn\'t — النصيحة القوية والدعوة الحارة',
+        text: 'يمكن استخدام must/mustn\'t أيضاً للتعبير عن نصيحة قوية أو دعوة حارة.',
+        examples: [
+          ['Nouran mustn\'t waste her time. Exams are nearby!', 'يجب ألا تضيّع نوران وقتها. الامتحانات قريبة!'],
+          ['You must come and try mom\'s cake. It is great.', 'يجب أن تأتي وتجرّب كيكة أمي. إنها رائعة.'],
+        ]
+      },
+      {
+        heading: 'Mustn\'t — المنع (Prohibition)',
+        text: 'نستخدم mustn\'t للتعبير عن المنع التام من فعل شيء.',
+        examples: [
+          ['You mustn\'t smoke in a public place.', 'يجب ألا تدخّن في مكان عام.'],
+        ]
+      },
+      {
+        heading: 'Have to / Has to — الالتزام بدون اختيار (الحاضر)',
+        formula: 'have to / has to + مصدر الفعل',
+        text: 'نستخدم have to عندما يكون الشخص ملزماً بفعل شيء بسبب ظرف خارجي ولا يملك خياراً آخر.',
+        examples: [
+          ['You have to follow the rules.', 'يجب عليك اتباع القواعد.'],
+        ]
+      },
+      {
+        heading: 'Have to في الأزمنة الأخرى',
+        formula: 'الماضي: had to — المستقبل: will have to',
+        text: 'يتغير شكل have to حسب الزمن: had to للماضي، will have to للمستقبل.',
+        examples: [
+          ['He had to work last weekend.', 'كان عليه أن يعمل في عطلة الأسبوع الماضية.'],
+          ['I have to renew my driving licence next month.', 'يجب أن أجدّد رخصة قيادتي الشهر المقبل.'],
+          ['They will have to buy a house by 2025.', 'سيتعين عليهم شراء منزل بحلول 2025.'],
+        ]
+      },
+      {
+        heading: 'عدم الإلزام: don\'t/doesn\'t/didn\'t/won\'t have to',
+        text: 'نستخدم هذه الصيغ عندما لا يكون الشخص مضطراً لفعل شيء (له الخيار).',
+        examples: [
+          ['You don\'t have to buy milk, we have some.', 'لا داعي أن تشتري لبناً، لدينا بعض منه.'],
+          ['He didn\'t have to get up early yesterday.', 'لم يكن عليه أن يستيقظ مبكراً بالأمس.'],
+          ['He won\'t have to study by 2025.', 'لن يكون عليه أن يذاكر بحلول 2025.'],
+        ]
+      },
+      {
+        heading: 'Need to / Needn\'t — الحاجة وعدم الحاجة',
+        formula: 'يحتاج أن: need/needs to — لا يحتاج أن: needn\'t',
+        text: 'تشبه needn\'t في معناها don\'t have to تقريباً، وتُستخدم للتعبير عن عدم وجود حاجة لفعل شيء.',
+        examples: [
+          ['He needs to drink milk.', 'يحتاج أن يشرب اللبن.'],
+          ['She needn\'t buy a new mobile.', 'لا تحتاج أن تشتري موبايل جديد.'],
+        ]
+      },
+      {
+        heading: 'الفرق الدقيق: Must مقابل Have to',
+        text: 'هذا الفرق يظهر كثيراً في الامتحانات: Must يعبر عن إلزام داخلي (الشخص نفسه موافق عليه ويرى أنه الأفضل)، بينما Have to يعبر عن إلزام خارجي مفروض على الشخص ولا يستطيع رفضه.',
+        examples: [
+          ['You must see a doctor.', 'يجب أن تذهب لطبيب. (رأي شخصي/نصيحة من المتحدث)'],
+          ['You have to follow the rules.', 'يجب عليك اتباع القواعد. (قانون أو نظام مفروض من الخارج)'],
+        ]
+      },
+      {
+        heading: 'الفرق بين: Didn\'t have to / Needn\'t have / Didn\'t need to',
+        text: 'الثلاثة في الماضي يعبرون عن أن الفعل لم يكن ضرورياً، سواء فُعل أم لا.',
+        examples: [
+          ['She didn\'t have to buy a dress.', 'لم يكن من الضروري أن تشتري فستاناً (وعلى الأرجح لم تشترِه).'],
+          ['You needn\'t have got up early. It\'s a holiday.', 'لم يكن ضرورياً أن تستيقظ مبكراً، لكنك فعلت ذلك رغم أنه عطلة.'],
+          ['He didn\'t need to buy this food.', 'لم يكن ضرورياً أن يشتري هذا الطعام، سواء اشتراه أو لا.'],
+        ]
+      },
+    ],
+    table: {
+      headers: ['الفعل', 'الاستخدام', 'مثال'],
+      rows: [
+        ['should / shouldn\'t', 'نصيحة واقتراح', 'You should study daily.'],
+        ['must / mustn\'t', 'قواعد، قوانين، منع، إلزام داخلي', 'You mustn\'t park here.'],
+        ['have to / has to', 'إلزام خارجي بدون اختيار', 'I have to wake up early.'],
+        ['don\'t/doesn\'t have to', 'عدم وجود إلزام (له الخيار)', 'You don\'t have to come.'],
+        ['needn\'t', 'لا حاجة لفعل الشيء', 'She needn\'t worry.'],
+      ]
+    },
+    note: 'الفرق المهم: must يعكس رأي المتحدث الشخصي (قاعدة داخلية يوافق عليها الشخص)، بينما have to يعكس التزاماً خارجياً (قانون أو ظرف خارج عن إرادتنا ويعاقَب الشخص إذا لم يلتزم به).'
+  },
+  {
+    id: 'present_simple',
+    icon: '⏰',
+    name: 'المضارع البسيط (Present Simple)',
+    sub: 'وحدة تأسيسية — مراجعة الأساسيات',
+    title: 'المضارع البسيط — Present Simple',
+    rules: [
+      {
+        heading: 'متى نستخدم المضارع البسيط؟',
+        text: 'نستخدم المضارع البسيط للتعبير عن: حقائق ثابتة، عادات يومية، أو أحداث تتكرر بصفة منتظمة.',
+        examples: [
+          ['The sun rises in the east.', 'تشرق الشمس من الشرق. (حقيقة ثابتة)'],
+          ['I study English every day.', 'أدرس اللغة الإنجليزية كل يوم. (عادة يومية)'],
+          ['She works in a hospital.', 'تعمل في مستشفى. (حقيقة دائمة)'],
+        ]
+      },
+      {
+        heading: 'تكوين الجملة المثبتة (Affirmative)',
+        formula: 'Subject + Verb (s/es with he/she/it) + Object',
+        text: 'مع الفاعل He / She / It تضاف للفعل (s) أو (es)، وباقي الفاعلين (I, You, We, They) يبقى الفعل في صورته الأصلية.',
+        examples: [
+          ['I play football.', 'ألعب كرة القدم.'],
+          ['He plays football.', 'هو يلعب كرة القدم. (لاحظ إضافة s)'],
+          ['She watches TV.', 'هي تشاهد التلفاز. (لاحظ إضافة es بعد ch)'],
+        ]
+      },
+      {
+        heading: 'تكوين النفي (Negative)',
+        formula: "Subject + don't / doesn't + Verb (الأصلي)",
+        text: 'نستخدم (don\'t) مع I, You, We, They، ونستخدم (doesn\'t) مع He, She, It. والفعل بعدهما يرجع لصورته الأصلية بدون s.',
+        examples: [
+          ["I don't like coffee.", 'لا أحب القهوة.'],
+          ["He doesn't like coffee.", 'هو لا يحب القهوة.'],
+        ]
+      },
+      {
+        heading: 'تكوين السؤال (Question)',
+        formula: 'Do / Does + Subject + Verb (الأصلي) + ?',
+        text: 'نبدأ السؤال بـ (Do) مع I, You, We, They، وبـ (Does) مع He, She, It.',
+        examples: [
+          ['Do you speak English?', 'هل تتحدث الإنجليزية؟'],
+          ['Does she speak English?', 'هل هي تتحدث الإنجليزية؟'],
+        ]
+      },
+    ],
+    table: {
+      headers: ['الفاعل', 'الفعل', 'مثال'],
+      rows: [
+        ['I / You / We / They', 'play', 'I play tennis.'],
+        ['He / She / It', 'plays', 'He plays tennis.'],
+      ]
+    },
+    note: 'كلمات تدل على المضارع البسيط: always, usually, often, sometimes, every day, every week, never.'
+  },
+  {
+    id: 'prepositions',
+    icon: '📍',
+    name: 'حروف الجر (Prepositions)',
+    sub: 'وحدة تأسيسية — مراجعة الأساسيات',
+    title: 'حروف الجر — Prepositions of Time & Place',
+    rules: [
+      {
+        heading: 'حرف الجر In',
+        text: 'يُستخدم (in) مع: الشهور، السنوات، الفصول، فترات طويلة من الزمن، وكذلك مع الأماكن المغلقة أو الكبيرة (دول، مدن، غرف).',
+        examples: [
+          ['I was born in May.', 'وُلدت في شهر مايو.'],
+          ['She lives in Cairo.', 'تعيش في القاهرة.'],
+          ['The book is in the bag.', 'الكتاب في الحقيبة.'],
+        ]
+      },
+      {
+        heading: 'حرف الجر On',
+        text: 'يُستخدم (on) مع: أيام الأسبوع، التواريخ المحددة، وكذلك مع الأسطح (الطاولة، الحائط، الأرض).',
+        examples: [
+          ['We have a test on Monday.', 'لدينا اختبار يوم الإثنين.'],
+          ['My birthday is on the 5th of June.', 'عيد ميلادي في 5 يونيو.'],
+          ['The book is on the table.', 'الكتاب على الطاولة.'],
+        ]
+      },
+      {
+        heading: 'حرف الجر At',
+        text: 'يُستخدم (at) مع: الوقت المحدد بالساعة، وكذلك مع الأماكن الدقيقة (نقطة محددة).',
+        examples: [
+          ['The class starts at 9 o\'clock.', 'يبدأ الدرس في الساعة التاسعة.'],
+          ['She is at the door.', 'هي عند الباب.'],
+          ['I will meet you at the station.', 'سأقابلك عند المحطة.'],
+        ]
+      },
+    ],
+    table: {
+      headers: ['حرف الجر', 'يُستخدم مع', 'مثال'],
+      rows: [
+        ['in', 'شهور / سنوات / مدن / دول', 'in July, in Egypt'],
+        ['on', 'أيام / تواريخ / أسطح', 'on Friday, on the desk'],
+        ['at', 'وقت محدد / مكان دقيق', 'at 7 pm, at home'],
+      ]
+    },
+    note: 'تذكر: at للوقت الدقيق ⏱️، on لليوم 📅، in للفترة الطويلة 🗓️.'
+  },
+];
+
+// Quiz banks (10 questions each)
+const GRAMMAR_QUIZZES = {
+  comparatives_superlatives: [
+    { q: 'Cairo is ____ than Luxor.', options:['big','bigger','biggest','more big'], correct:'bigger' },
+    { q: 'The Nile is the ____ river in Africa.', options:['long','longer','longest','more long'], correct:'longest' },
+    { q: 'This book is ____ than that one.', options:['interesting','more interesting','interestinger','most interesting'], correct:'more interesting' },
+    { q: 'This is the ____ place I have ever visited.', options:['beautiful','more beautiful','most beautiful','beautifuler'], correct:'most beautiful' },
+    { q: 'My grades this term are ____ than last term.', options:['good','gooder','better','best'], correct:'better' },
+    { q: 'This was the ____ exam I have ever taken.', options:['bad','worse','baddest','worst'], correct:'worst' },
+    { q: 'My phone is as ____ as yours.', options:['expensive','more expensive','expensiver','most expensive'], correct:'expensive' },
+    { q: 'Summer is ____ than winter in Egypt.', options:['hot','hoter','hotter','more hot'], correct:'hotter' },
+    { q: 'She is the ____ student in our class.', options:['smart','smarter','smartest','more smart'], correct:'smartest' },
+    { q: 'Alexandria is ____ than Aswan from Cairo.', options:['far','farer','farther','farthest'], correct:'farther' },
+  ],
+  plurals: [
+    { q: 'I have two ____ on my desk.', options:['book','books','bookes','bookies'], correct:'books' },
+    { q: 'There are five ____ in the parking lot.', options:['bus','buss','buses','busies'], correct:'buses' },
+    { q: 'My sister visited three ____ last year.', options:['city','citys','cities','citties'], correct:'cities' },
+    { q: 'Many ____ play in the school yard.', options:['child','childs','childes','children'], correct:'children' },
+    { q: 'The dentist checked all my ____.', options:['tooth','tooths','teeth','toothes'], correct:'teeth' },
+    { q: 'Two ____ were waiting outside the office.', options:['man','mans','men','mens'], correct:'men' },
+    { q: 'The farmer has ten ____.', options:['sheep','sheeps','sheepes','sheepies'], correct:'sheep' },
+    { q: 'She cut the bread with two ____.', options:['knife','knifes','knives','knifies'], correct:'knives' },
+    { q: 'My feet hurt because my ____ are small.', options:['foot','foots','feet','footes'], correct:'feet' },
+    { q: 'There are many ____ falling in autumn.', options:['leaf','leafs','leaves','leafes'], correct:'leaves' },
+  ],
+  past_simple_basics: [
+    { q: 'I ____ football yesterday.', options:['play','played','playing','plays'], correct:'played' },
+    { q: 'She ____ to school by bus last year.', options:['go','goes','went','going'], correct:'went' },
+    { q: 'They ____ TV last night.', options:["didn't watch","doesn't watch","don't watch","not watch"], correct:"didn't watch" },
+    { q: '____ you finish your homework?', options:['Do','Does','Did','Were'], correct:'Did' },
+    { q: 'We ____ to Alexandria last summer.', options:['travel','travels','travelled','travelling'], correct:'travelled' },
+    { q: 'He ____ his keys two days ago.', options:['lose','loses','lost','losing'], correct:'lost' },
+    { q: 'My father ____ a new car last month.', options:['buy','buys','bought','buying'], correct:'bought' },
+    { q: 'I ____ see you at the party yesterday.', options:["didn't",'not','no','never did'], correct:"didn't" },
+    { q: 'She ____ her homework before dinner.', options:['finish','finishes','finished','finishing'], correct:'finished' },
+    { q: 'Did he ____ his breakfast this morning?', options:['ate','eating','eats','eat'], correct:'eat' },
+  ],
+  past_simple_continuous: [
+    { q: 'I (was reading / read) a book when the doorbell (rang / was ringing).', options:['was reading / rang','read / was ringing','was reading / was ringing','read / rang'], correct:'was reading / rang' },
+    { q: 'They ____ football when it started to rain.', options:['played','were playing','play','was playing'], correct:'were playing' },
+    { q: 'While I ____ home, I saw a shooting star.', options:['walk','was walking','walked','am walking'], correct:'was walking' },
+    { q: '____ you speak to Tamer yesterday?', options:['Did','Were','Was','Do'], correct:'Did' },
+    { q: 'Salama ____ taken to hospital last week.', options:['was','were','did','has'], correct:'was' },
+    { q: '____ the match, the player fell and broke his leg.', options:['While','When','During','As'], correct:'During' },
+    { q: 'On ____ the accident, Omar called the police.', options:['seeing','saw','see','sees'], correct:'seeing' },
+    { q: 'I didn\'t hear the phone because I ____ to music.', options:['listen','was listening','listened','am listening'], correct:'was listening' },
+    { q: 'Arwa ____ a car when she was 18.', options:['was owning','owned','owns','owning'], correct:'owned' },
+    { q: '____ watching a movie, I fell asleep.', options:['During','While','When','At'], correct:'While' },
+  ],
+  modal_verbs: [
+    { q: 'You ____ wear a helmet when riding a motorbike. It\'s the law.', options:['should','shouldn\'t','must','mustn\'t'], correct:'must' },
+    { q: 'You ____ eat so much sugar. It\'s not healthy.', options:['have to','must','should','shouldn\'t'], correct:'should' },
+    { q: 'Drivers ____ use their phones while driving.', options:['mustn\'t','should','have to','must'], correct:'mustn\'t' },
+    { q: 'He ____ work last weekend.', options:['had to','have to','must','will have to'], correct:'had to' },
+    { q: 'They ____ buy a house by 2025.', options:['had to','will have to','must','should'], correct:'will have to' },
+    { q: 'You ____ buy milk, we have some.', options:["don't have to",'mustn\'t','shouldn\'t','can\'t'], correct:"don't have to" },
+    { q: 'She ____ buy a new mobile. Hers still works fine.', options:["needn't",'must','have to','should'], correct:"needn't" },
+    { q: 'Citizens ____ respect the national laws.', options:['must','mustn\'t','shouldn\'t','might'], correct:'must' },
+    { q: 'You ____ smoke in a public place.', options:['should','must','mustn\'t','have to'], correct:'mustn\'t' },
+    { q: 'She ____ worry. Everything is fine.', options:["doesn't have to",'mustn\'t','shouldn\'t','can\'t'], correct:"doesn't have to" },
+  ],
+  present_simple: [
+    { q: 'He ____ to school every day.', options:['go','goes','going','went'], correct:'goes' },
+    { q: 'They ____ football on weekends.', options:['plays','playing','play','played'], correct:'play' },
+    { q: 'She ____ TV in the evening.', options:['watch','watches','watching','watched'], correct:'watches' },
+    { q: '____ you like tea?', options:['Do','Does','Did','Is'], correct:'Do' },
+    { q: 'My father ____ in a bank.', options:['work','works','working','worked'], correct:'works' },
+    { q: 'I ____ understand this lesson.', options:["don't","doesn't","not",'no'], correct:"don't" },
+    { q: 'He ____ understand the question.', options:["don't","doesn't",'no','not'], correct:"doesn't" },
+    { q: 'Water ____ at 100 degrees Celsius.', options:['boil','boils','boiling','boiled'], correct:'boils' },
+    { q: '____ she speak French?', options:['Do','Does','Is','Are'], correct:'Does' },
+    { q: 'We ____ breakfast at 7 am every day.', options:['have','has','having','had'], correct:'have' },
+  ],
+  prepositions: [
+    { q: 'I was born ____ 2008.', options:['in','on','at','to'], correct:'in' },
+    { q: 'The meeting is ____ Monday.', options:['in','on','at','for'], correct:'on' },
+    { q: 'School starts ____ 8 o\'clock.', options:['in','on','at','by'], correct:'at' },
+    { q: 'She lives ____ Alexandria.', options:['at','on','in','to'], correct:'in' },
+    { q: 'Put the book ____ the table.', options:['in','at','on','into'], correct:'on' },
+    { q: 'I will see you ____ the airport.', options:['in','on','at','to'], correct:'at' },
+    { q: 'Egypt is ____ Africa.', options:['at','on','in','to'], correct:'in' },
+    { q: 'My birthday is ____ July.', options:['at','on','in','for'], correct:'in' },
+    { q: 'The exam is ____ Sunday morning.', options:['in','at','on','to'], correct:'on' },
+    { q: 'He is waiting ____ the door.', options:['in','on','at','to'], correct:'at' },
+  ],
+};
+
+let currentGrammarTopic = null;
+let gqDeck = [], gqIdx = 0, gqAnswered = false;
+
+function renderGrammarTopics(){
+  const grid = document.getElementById('grammarTopicGrid');
+  grid.innerHTML = GRAMMAR_TOPICS.map(t => `
+    <div class="gr-topic-row" onclick="openGrammarLesson('${t.id}')">
+      <div class="gr-topic-icon">${t.icon}</div>
+      <div class="gr-topic-info">
+        <div class="gr-topic-name">${t.name}</div>
+        <div class="gr-topic-sub">${t.sub}</div>
+      </div>
+      <div class="gr-topic-arrow">←</div>
+    </div>
+  `).join('');
+}
+
+function openGrammarLesson(id){
+  currentGrammarTopic = GRAMMAR_TOPICS.find(t => t.id === id);
+  if(!currentGrammarTopic) return;
+  renderGrammarLesson();
+  setMode('grammarlesson');
+}
+
+function renderGrammarLesson(){
+  const t = currentGrammarTopic;
+  let html = `<div class="gr-lesson-card"><div class="gr-lesson-title">${t.title}</div>`;
+
+  t.rules.forEach(rule => {
+    html += `<div class="gr-rule-box">
+      <div class="gr-rule-title">${rule.heading}</div>
+      ${rule.formula ? `<div class="gr-formula">${rule.formula}</div>` : ''}
+      <p>${rule.text}</p>
+      <div class="gr-examples">
+        ${rule.examples.map(([en,ar]) => `
+          <div class="gr-example-item">
+            <div class="gr-example-en">${en}</div>
+            <div class="gr-example-ar">${ar}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  });
+
+  if(t.table){
+    html += `<table class="gr-table"><thead><tr>${t.table.headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`;
+    t.table.rows.forEach(row => {
+      html += `<tr>${row.map((cell,i)=>`<td class="${i===row.length-1?'en':'ar'}">${cell}</td>`).join('')}</tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+
+  if(t.note){
+    html += `<div class="gr-note">💡 ${t.note}</div>`;
+  }
+
+  html += `<button class="gr-quiz-btn" onclick="startGrammarQuiz('${t.id}')">📝 ابدأ اختبار هذا الدرس (10 أسئلة)</button>`;
+  html += `</div>`;
+
+  document.getElementById('grammarLessonBody').innerHTML = html;
+}
+
+function startGrammarQuiz(topicId){
+  gqDeck = shuffle([...GRAMMAR_QUIZZES[topicId]]);
+  gqIdx = 0;
+  document.getElementById('gqTotal').textContent = 0;
+  document.getElementById('gqCorrect').textContent = 0;
+  document.getElementById('gqWrong').textContent = 0;
+  setMode('grammarquiz');
+  renderGrammarQuiz();
+}
+
+let gqScore = {total:0, correct:0, wrong:0};
+
+function renderGrammarQuiz(){
+  if(gqIdx >= gqDeck.length){
+    document.getElementById('gqBadge').textContent = '🎉 انتهى الاختبار';
+    document.getElementById('gqQuestion').textContent = `نتيجتك: ${gqScore.correct} من ${gqDeck.length}`;
+    document.getElementById('gqHint').textContent = '';
+    document.getElementById('gqOpts').innerHTML = '';
+    document.getElementById('gqNext').style.display = 'none';
+    return;
+  }
+  gqAnswered = false;
+  const item = gqDeck[gqIdx];
+  document.getElementById('gqBadge').textContent = 'السؤال '+(gqIdx+1)+' من '+gqDeck.length;
+  document.getElementById('gqQuestion').textContent = item.q;
+  document.getElementById('gqHint').textContent = '';
+  document.getElementById('gqNext').style.display = 'none';
+  const opts = shuffle([...item.options]);
+  document.getElementById('gqOpts').innerHTML = opts.map(o =>
+    `<button class="opt" style="direction:ltr;" onclick="checkGrammarQuiz(this,'${o.replace(/'/g,"&#39;")}','${item.correct.replace(/'/g,"&#39;")}')">${o}</button>`
+  ).join('');
+}
+
+function checkGrammarQuiz(btn, chosen, correct){
+  if(gqAnswered) return;
+  gqAnswered = true;
+  gqScore.total++;
+  document.querySelectorAll('#gqOpts .opt').forEach(b=>{
+    b.classList.add('done');
+    if(b.textContent===correct) b.classList.add('correct');
+  });
+  if(chosen===correct){
+    gqScore.correct++;
+    btn.classList.add('correct');
+  } else {
+    gqScore.wrong++;
+    btn.classList.add('wrong');
+  }
+  document.getElementById('gqTotal').textContent = gqScore.total;
+  document.getElementById('gqCorrect').textContent = gqScore.correct;
+  document.getElementById('gqWrong').textContent = gqScore.wrong;
+  document.getElementById('gqNext').style.display = 'block';
+}
+
+function nextGrammarQuiz(){ gqIdx++; renderGrammarQuiz(); }
+
+mDeck=shuffle([...WORDS]);
+bDeck=shuffle([...WORDS]);
+tDeck=shuffle([...WORDS]);
+wDeck=shuffle([...WORDS]);
+recalcUnlocks();
+renderPlan();
+renderWordTable();
+setMode('plan');
+</script>
+</body>
+</html>
